@@ -5,7 +5,6 @@ import { useTape, fmtTime } from '@/hooks/use-tape';
 import type { Preset } from '@/hooks/use-presets';
 import { Landing } from '@/components/tape/landing';
 import { BrandHeader } from '@/components/tape/brand-header';
-import { SuggestedUses } from '@/components/tape/suggested-uses';
 import { Cassette } from '@/components/tape/cassette';
 import { Waveform } from '@/components/tape/waveform';
 import { LevelMeter } from '@/components/tape/meter';
@@ -468,14 +467,6 @@ export default function Studio() {
           data={{ title: title || source?.name.replace(/\.[^.]+$/, '') || 'untitled', presetName: preset?.name ?? 'Custom tape', era, tape: TAPE_LABEL[settings.tape], nr: NR_LABEL[settings.noiseReduction], seed: settings.seed }}
           onTitle={setTitle}
         />
-
-        {/* ---------- Suggested uses ---------- */}
-        <section className="grid gap-6 rounded-md border bg-card/40 p-5 sm:p-7 md:grid-cols-[220px_minmax(0,1fr)]">
-          <div>
-            <h2 className="font-hand text-4xl font-bold leading-none">Suggested uses</h2>
-          </div>
-          <SuggestedUses />
-        </section>
       </main>
 
       <footer className="border-t border-border/70 py-6 text-center font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
