@@ -40,6 +40,8 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 ## User preferences
 
 - Update Tapeyard by editing in Replit and pushing to its connected GitHub repository. GitHub Actions should automatically publish Pages on pushes to `main`; no manual publish action is required for normal updates.
+- The opening page is file-loading only, matching the supplied Backbin reference layout with Tapeyard wording and the Suggested uses, Private by design, and Keys and tips sections. Studio controls appear only after audio successfully loads.
+- Keep Tapeyard's cassette illustration and its own cassette-focused wording. Backbin is a layout reference only: do not copy its record imagery, crate/price labels or dollar-bin headline.
 
 ## Gotchas
 

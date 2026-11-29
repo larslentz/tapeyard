@@ -2,6 +2,8 @@
 
 *Make new sound found.* Tapeyard turns your own recordings into something that sounds like a cassette pulled from a thrift-store bin. Everything runs in the browser: decoding, real-time preview, offline rendering and export. Audio never leaves the device.
 
+The opening page is for choosing or dropping a file, with suggested uses, privacy information and keyboard tips below. A successful decode opens the studio controls; a cancelled picker or unsupported file leaves the loading page in place.
+
 ## Architecture
 
 - **React + Vite**, single route `/` (`src/pages/studio.tsx`).

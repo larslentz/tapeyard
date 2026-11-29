@@ -3,6 +3,7 @@ import { AlertTriangle, Dice5, FileAudio, Lock, Pause, Play, Repeat, RotateCcw, 
 import { defaults, factoryPresets, type Settings } from '@/audio/settings';
 import { useTape, fmtTime } from '@/hooks/use-tape';
 import type { Preset } from '@/hooks/use-presets';
+import { Landing } from '@/components/tape/landing';
 import { Cassette } from '@/components/tape/cassette';
 import { Waveform } from '@/components/tape/waveform';
 import { LevelMeter } from '@/components/tape/meter';
@@ -100,6 +101,19 @@ export default function Studio() {
 
   const duration = tape.duration || source?.duration || 0;
   const progress = duration ? tape.position / duration : 0;
+
+  if (!source) {
+    return (
+      <Landing
+        accept={ACCEPT}
+        busy={locked}
+        busyLabel={busy?.label}
+        error={tape.error}
+        onDismissError={() => tape.setError(null)}
+        onFile={(f) => void onFile(f)}
+      />
+    );
+  }
 
   return (
     <div className="min-h-[100dvh]">
