@@ -6,34 +6,29 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
 
-const rawPort = process.env.PORT;
+export default defineConfig(async ({ command }) => {
+  // Replit supplies these values for its managed development workflow.
+  // Static CI builds need a base path but do not open a listening port.
+  const rawPort = process.env.PORT;
+  if (command === 'serve' && !rawPort) {
+    throw new Error('PORT environment variable is required for the preview server.');
+  }
+  const port = rawPort === undefined ? undefined : Number(rawPort);
+  if (port !== undefined && (!Number.isInteger(port) || port <= 0 || port > 65535)) {
+    throw new Error(`Invalid PORT value: "${rawPort}"`);
+  }
+  const rawBase = process.env.BASE_PATH ?? (command === 'build' ? '/' : undefined);
+  if (!rawBase || !rawBase.startsWith('/') || rawBase.startsWith('//') || /[?#\\]/.test(rawBase)) {
+    throw new Error('BASE_PATH must be an absolute URL path, such as /tapeyard/.');
+  }
+  const basePath = `${rawBase.replace(/\/+$/, '')}/`;
 
-if (!rawPort) {
-  throw new Error(
-    'PORT environment variable is required but was not provided.',
-  );
-}
-
-const port = Number(rawPort);
-
-if (Number.isNaN(port) || port <= 0) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
-}
-
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    'BASE_PATH environment variable is required but was not provided.',
-  );
-}
-
-export default defineConfig({
+  return {
   base: basePath,
   plugins: [
     react(),
     tailwindcss(),
-    runtimeErrorOverlay(),
+    ...(command === 'serve' ? [runtimeErrorOverlay()] : []),
     // Offline-after-first-load: precache the app shell, fonts and worklets.
     VitePWA({
       registerType: 'autoUpdate',
@@ -45,8 +40,8 @@ export default defineConfig({
         theme_color: '#1a120d',
         background_color: '#150f0b',
         display: 'standalone',
-        start_url: '.',
-        scope: '.',
+        start_url: basePath,
+        scope: basePath,
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -105,4 +100,5 @@ export default defineConfig({
     host: '0.0.0.0',
     allowedHosts: true,
   },
+  };
 });

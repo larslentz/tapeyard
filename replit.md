@@ -39,7 +39,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Update Tapeyard by editing in Replit and pushing to its connected GitHub repository. GitHub Actions should automatically publish Pages on pushes to `main`; no manual publish action is required for normal updates.
 
 ## Gotchas
 
