@@ -44,7 +44,7 @@ export function Landing({
               Your song, found<br />in a shoebox<br /><span className="text-[hsl(var(--l-primary))]">at the yard sale.</span>
             </h2>
             <p className="mt-5 max-w-[350px] text-[12px] leading-relaxed text-[hsl(var(--l-muted))] lg:max-w-[430px] lg:text-[15px]">
-              Turn your recordings into an old cassette found in a thrift-store bin. Tape warmth, wandering pitch, hiss, and a little wear. It never leaves this device.
+              Warm tape, wandering pitch, soft hiss, and a little wear, applied to your own recordings. Nothing leaves this device.
             </p>
             <button type="button" onClick={pick} disabled={busy} className="ty-landing-btn mt-6" data-testid="button-pick-file">
               <Upload className="h-4 w-4" /> Choose audio
