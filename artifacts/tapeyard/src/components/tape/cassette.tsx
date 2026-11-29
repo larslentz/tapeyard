@@ -1,5 +1,23 @@
 import { cn } from '@/lib/utils';
 
+// Keep the component type stable across playhead updates so CSS rotation
+// continues instead of restarting whenever the parent renders.
+function Reel({ cx, r, spin, busy }: { cx: number; r: number; spin: boolean; busy?: boolean }) {
+  return (
+    <g>
+      <circle cx={cx} cy={152} r={r} fill="#3a2a1f" style={{ transition: 'r .4s linear' }} />
+      <circle cx={cx} cy={152} r={r} fill="url(#pack)" opacity="0.6" style={{ transition: 'r .4s linear' }} />
+      <g className={cn('reel', spin && 'spinning', busy && 'fast')}>
+        <circle cx={cx} cy={152} r={19} fill="#efe3c8" />
+        {[0, 60, 120, 180, 240, 300].map((a) => (
+          <rect key={a} x={cx - 2.5} y={136} width={5} height={8} rx={1} fill="#2a1d15" transform={`rotate(${a} ${cx} 152)`} />
+        ))}
+        <circle cx={cx} cy={152} r={7} fill="#2a1d15" />
+      </g>
+    </g>
+  );
+}
+
 /**
  * SVG cassette. Reels spin while playing; the tape pack moves from the left
  * hub to the right one as the playhead advances.
@@ -24,21 +42,7 @@ export function Cassette({
   const maxR = 50;
   const leftR = maxR - (maxR - minR) * p;
   const rightR = minR + (maxR - minR) * p;
-  const spin = playing || busy;
-
-  const Reel = ({ cx, r }: { cx: number; r: number }) => (
-    <g>
-      <circle cx={cx} cy={152} r={r} fill="#3a2a1f" style={{ transition: 'r .4s linear' }} />
-      <circle cx={cx} cy={152} r={r} fill="url(#pack)" opacity="0.6" style={{ transition: 'r .4s linear' }} />
-      <g className={cn('reel', spin && 'spinning', busy && 'fast')}>
-        <circle cx={cx} cy={152} r={19} fill="#efe3c8" />
-        {[0, 60, 120, 180, 240, 300].map((a) => (
-          <rect key={a} x={cx - 2.5} y={136} width={5} height={8} rx={1} fill="#2a1d15" transform={`rotate(${a} ${cx} 152)`} />
-        ))}
-        <circle cx={cx} cy={152} r={7} fill="#2a1d15" />
-      </g>
-    </g>
-  );
+  const spin = playing || !!busy;
 
   return (
     <svg viewBox="0 0 400 260" className={cn('w-full drop-shadow-[0_20px_30px_hsl(24_40%_2%/.7)]', className)} role="img" aria-label={`Cassette: ${title}`}>
@@ -72,8 +76,8 @@ export function Cassette({
         <rect x="92" y="110" width="216" height="84" rx="42" />
       </clipPath>
       <g clipPath="url(#win)">
-        <Reel cx={140} r={leftR} />
-        <Reel cx={260} r={rightR} />
+        <Reel cx={140} r={leftR} spin={spin} busy={busy} />
+        <Reel cx={260} r={rightR} spin={spin} busy={busy} />
         <rect x="186" y="128" width="28" height="48" fill="#1b120d" stroke="#3a2a1f" />
       </g>
       {/* bottom trapezoid */}

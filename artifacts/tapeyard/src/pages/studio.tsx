@@ -38,6 +38,7 @@ export default function Studio() {
   });
   const [title, setTitle] = useState('');
   const [modified, setModified] = useState(false);
+  const [threading, setThreading] = useState(false);
   const has = !!source;
   const locked = !!busy;
 
@@ -46,6 +47,15 @@ export default function Studio() {
     if (preset) tape.setSettings(structuredClone(preset.settings));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Carry loading feedback into the studio even if decoding finishes quickly.
+  // This is visual only: dropping a file never starts audio playback.
+  useEffect(() => {
+    if (!source) return;
+    setThreading(true);
+    const timer = window.setTimeout(() => setThreading(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [source]);
 
   const set = (patch: Partial<Settings>) => {
     tape.setSettings((s) => ({ ...s, ...patch }));
@@ -147,7 +157,7 @@ export default function Studio() {
           >
             <Cassette
               playing={playing}
-              busy={busy?.kind !== undefined && busy.kind !== 'loading'}
+              busy={!!busy || threading}
               progress={progress}
               title={title || source?.name.replace(/\.[^.]+$/, '') || 'blank C-60'}
               sub={`${TAPE_LABEL[settings.tape]} / ${NR_LABEL[settings.noiseReduction]}`}
