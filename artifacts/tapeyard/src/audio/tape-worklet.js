@@ -101,8 +101,14 @@ class TapeProcessor extends AudioWorkletProcessor {
           case 'mechanism':{
             const n=this.random()*2-1;this.low[ch]+=(n-this.low[ch])*.003;
             y=x+a*(Math.sin(tau*60*t)*p.hum*.00003+Math.sin(tau*120*t)*p.hum*.000008+this.low[ch]*p.rumble*.00015);
-            const edge=Math.min(Math.abs(t),Math.abs(this.duration-t));
-            if(p.click&&edge<.012)y+=n*.12*a*Math.exp(-edge*400);break;
+            if(p.click>0&&t>=0&&t<this.duration){
+              const startClick=t<.035?Math.exp(-t*180):0;
+              // Place the stop transient before the endpoint so playback
+              // cleanup cannot discard its onset. Both clicks are decaying bursts.
+              const stopAge=t-(this.duration-.04);
+              const stopClick=stopAge>=0&&stopAge<.04?Math.exp(-stopAge*180):0;
+              y+=n*.22*a*p.click*(startClick+stopClick);
+            }break;
           }
           case 'transport':{
             if(p.start&&t<.55)y=this.delay(ch,Math.max(0,.075*(1-t/.55)**2))*Math.min(1,t/.04);

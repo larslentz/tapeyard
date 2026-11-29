@@ -40,7 +40,7 @@ export const moduleDefinitions = [
   { id: 'mechanism', name: 'Mechanism noise', description: 'Motor hum, transport rumble and mechanical clicks.', controls: [
     control('hum','Motor hum',0,100,8,'%','A quiet 60 Hz motor and its harmonics.'),
     control('rumble','Transport rumble',0,100,10,'%','Low, uneven mechanical noise.'),
-    control('click','Transport clicks',0,1,0,'','Clicks at the beginning and end.')] },
+    control('click','Transport clicks',0,1,0,'','Level of mechanical clicks at the start and end of the track. Restart playback from the beginning to hear the start click; this does not add continuous clicks.',.01)] },
   { id: 'transport', name: 'Tape start, stop & side flip', description: 'The physical gestures of cassette playback.', controls: [
     control('start','Start slide',0,1,0,'','Pitch rises as the motor comes up to speed.'),
     control('stop','Stop slide',0,1,0,'','Pitch falls as the motor slows down.'),

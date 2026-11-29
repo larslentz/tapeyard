@@ -94,6 +94,11 @@ export function ModulesPanel({ settings, setSettings }: { settings: Settings; se
                       testId={`${def.id}-${c.key}`}
                     />
                   ))}
+                  {def.id === 'mechanism' && (
+                    <p className="text-[11px] leading-relaxed text-muted-foreground">
+                      Transport clicks occur only at the start and end of the track. Restart playback from the beginning to hear the start click.
+                    </p>
+                  )}
                 </div>
               </div>
             );

@@ -30,7 +30,7 @@ Top level: Age macro (0-100), tape type (I/II/IV), deck grade (boombox, mid-rang
 | Dub generations | 1–3 total cassette passes |
 | Hiss / asperity | Hiss −80…−20 dB, asperity rumble 0–100% |
 | Damage | Dropouts 0–20/min (default 2), worn tape and chewed tape 0–100% |
-| Mechanism | Motor hum and transport rumble 0–100%, start/end clicks |
+| Mechanism | Motor hum and transport rumble 0–100%, start/end click level 0–1 |
 | Transport | Start slide, stop slide, side flip, side-change silence 1–6 seconds |
 | Room / safety | Room reflections 0–30%, limiter on/off; final hard ceiling always active |
 | Output | Wet/dry 0–100%, output −24…+24 dB |
