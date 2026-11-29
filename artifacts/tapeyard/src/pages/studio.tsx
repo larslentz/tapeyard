@@ -4,6 +4,7 @@ import { defaults, factoryPresets, type Settings } from '@/audio/settings';
 import { useTape, fmtTime } from '@/hooks/use-tape';
 import type { Preset } from '@/hooks/use-presets';
 import { Landing } from '@/components/tape/landing';
+import { BrandHeader } from '@/components/tape/brand-header';
 import { Cassette } from '@/components/tape/cassette';
 import { Waveform } from '@/components/tape/waveform';
 import { LevelMeter } from '@/components/tape/meter';
@@ -120,22 +121,7 @@ export default function Studio() {
       {/* ---------- Cassette-label header ---------- */}
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1320px] items-center gap-4 px-4 py-2.5 sm:px-6">
-          <div className="label-paper relative flex items-center gap-3 overflow-hidden rounded-[3px] py-1 pl-3 pr-4 shadow-[0_3px_0_hsl(24_40%_3%)]" style={{ backgroundSize: '100% 22px', backgroundPositionY: '-6px' }}>
-            <span className="absolute inset-x-0 bottom-[7px] h-[5px] bg-primary" />
-            <span className="absolute inset-x-0 bottom-[3px] h-[2px] bg-accent" />
-            <span className="font-mono text-[10px] font-bold tracking-widest text-[#2a1d15]">A</span>
-            <h1 className="font-hand text-[28px] font-bold leading-none" data-testid="text-brand">Tapeyard</h1>
-            <span className="hidden font-mono text-[9px] uppercase tracking-[0.2em] text-[#6b5640] sm:inline">C-60 / make new sound found</span>
-          </div>
-          <div className="ml-auto flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-accent/60" />
-              <span className="relative h-2 w-2 rounded-full bg-accent" />
-            </span>
-            <Tip tip="Decoding, processing and export all happen in this browser tab. Nothing is uploaded anywhere.">
-              <span data-testid="status-local">Local only</span>
-            </Tip>
-          </div>
+          <BrandHeader />
         </div>
       </header>
 

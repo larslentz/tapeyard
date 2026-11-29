@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { AlertTriangle, CassetteTape, ChevronDown, Keyboard, ShieldCheck, Upload, X } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Keyboard, ShieldCheck, Upload, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Cassette } from './cassette';
+import { BrandHeader } from './brand-header';
 
 const USES = [
   'Age your own recordings, demos, and field recordings into "found tape" material.',
@@ -32,20 +33,8 @@ export function Landing({
   return (
     <div className="ty-landing min-h-[100dvh]">
       <div className="mx-auto max-w-[1088px] px-[14px] pb-12 lg:px-6">
-        <header className="flex items-start gap-2 pt-3">
-          <CassetteTape className="mt-1 h-9 w-9 shrink-0 text-[hsl(var(--l-primary))]" aria-hidden="true" />
-          <div>
-            <div className="label-paper relative flex items-center gap-3 overflow-hidden rounded-[3px] pb-2 pl-3 pr-4 pt-1 shadow-[0_3px_0_hsl(24_40%_3%)]">
-              <span className="absolute inset-x-0 bottom-[4px] h-[3px] bg-primary" />
-              <span className="absolute inset-x-0 bottom-[1px] h-[2px] bg-accent" />
-              <span className="font-mono text-[10px] font-bold text-[#2a1d15]">A</span>
-              <h1 className="font-hand text-[28px] font-bold leading-none" data-testid="text-brand">Tapeyard</h1>
-            </div>
-            <p className="mt-1 font-mono text-[10px] text-[hsl(var(--l-muted))]">Make new sound found.</p>
-          </div>
-          <span className="ml-auto mt-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[hsl(var(--l-muted))]" data-testid="status-local">
-            <ShieldCheck className="h-3.5 w-3.5 text-accent" /> Local only
-          </span>
+        <header className="pt-3">
+          <BrandHeader />
         </header>
 
         <section className="mt-14 grid items-center gap-10 md:mt-[60px] md:grid-cols-[minmax(0,1fr)_300px] md:pr-7 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_380px] lg:pr-0">
