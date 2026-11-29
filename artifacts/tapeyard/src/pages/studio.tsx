@@ -5,6 +5,7 @@ import { useTape, fmtTime } from '@/hooks/use-tape';
 import type { Preset } from '@/hooks/use-presets';
 import { Landing } from '@/components/tape/landing';
 import { BrandHeader } from '@/components/tape/brand-header';
+import { SuggestedUses } from '@/components/tape/suggested-uses';
 import { Cassette } from '@/components/tape/cassette';
 import { Waveform } from '@/components/tape/waveform';
 import { LevelMeter } from '@/components/tape/meter';
@@ -473,28 +474,7 @@ export default function Studio() {
           <div>
             <h2 className="font-hand text-4xl font-bold leading-none">Suggested uses</h2>
           </div>
-          <div>
-            <ul className="space-y-2.5 text-[15px] text-foreground/90">
-              {[
-                'Age your own recordings, demos, and field recordings into "found tape" material.',
-                'Make a "found cassette" edition of a piano or ambient piece as a stylistic release.',
-                'Create diegetic tape sound for film, video, and games.',
-                'Learn how deck grade, tape type, and noise reduction shape a recording.',
-              ].map((t, i) => (
-                <li key={i} className="flex gap-3">
-                  <span className="mt-[9px] h-px w-4 shrink-0 bg-primary" />
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-5 border-l-2 border-accent pl-3 text-sm text-muted-foreground">
-              Source note: good sources include your own recordings, tracks you've composed or performed, public-domain or CC0 audio, and music you've licensed for this use. If you use AI-generated music, check the generator's terms for commercial use, and note that purely AI-generated audio may not be protected by copyright.
-            </p>
-            <p className="mt-3 flex gap-2 border-l-2 border-[hsl(var(--mustard))] pl-3 text-sm text-muted-foreground">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--mustard))]" />
-              Notice: Tapeyard processes audio on your device and doesn't grant any rights to it. Only upload audio you have permission to use.
-            </p>
-          </div>
+          <SuggestedUses />
         </section>
       </main>
 

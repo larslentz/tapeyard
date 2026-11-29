@@ -3,13 +3,7 @@ import { AlertTriangle, ChevronDown, Keyboard, ShieldCheck, Upload, X } from 'lu
 import { cn } from '@/lib/utils';
 import { Cassette } from './cassette';
 import { BrandHeader } from './brand-header';
-
-const USES = [
-  'Age your own recordings, demos, and field recordings into "found tape" material.',
-  'Make a "found cassette" edition of a piano or ambient piece as a stylistic release.',
-  'Create diegetic tape sound for film, video, and games.',
-  'Learn how deck grade, tape type, and noise reduction shape a recording.',
-];
+import { SuggestedUses } from './suggested-uses';
 
 export function Landing({
   accept,
@@ -85,21 +79,7 @@ export function Landing({
 
         <section className="ty-card mt-16 p-3 sm:p-4 md:mt-20" data-testid="section-suggested-uses">
           <h2 className="font-mono text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--l-muted))]">Suggested uses</h2>
-          <ul className="mt-4 space-y-2.5 text-[15px] text-foreground/90">
-            {USES.map((text) => (
-              <li key={text} className="flex gap-3">
-                <span className="mt-[9px] h-px w-4 shrink-0 bg-primary" />
-                {text}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 border-l-2 border-accent pl-3 text-sm text-muted-foreground">
-            Source note: good sources include your own recordings, tracks you've composed or performed, public-domain or CC0 audio, and music you've licensed for this use. If you use AI-generated music, check the generator's terms for commercial use, and note that purely AI-generated audio may not be protected by copyright.
-          </p>
-          <p className="mt-3 flex gap-2 border-l-2 border-[hsl(var(--mustard))] pl-3 text-sm text-muted-foreground">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--mustard))]" />
-            Notice: Tapeyard processes audio on your device and doesn't grant any rights to it. Only upload audio you have permission to use.
-          </p>
+          <div className="mt-4"><SuggestedUses /></div>
         </section>
 
         <div className="mt-3 grid items-start gap-3 md:grid-cols-2">
