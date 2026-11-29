@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Tapeyard"
+description = "A private, browser-based cassette tape audio aging studio. Upload audio, audition cassette presets and damage, compare original and processed sound, and export locally."
+version = "1.0.0"
+id = "artifacts/tapeyard"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24523
+
+[services.development]
+run = "pnpm --filter @workspace/tapeyard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tapeyard", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/tapeyard/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24523"
+BASE_PATH = "/"
