@@ -41,7 +41,7 @@ export function Landing({
           <div className="ty-rise">
             <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--l-muted))]">Your browser. Your tape deck.</p>
             <h2 className="mt-3 text-[40px] font-black leading-[1.02] tracking-tight sm:text-[42px] lg:text-[60px]">
-              Your song, found<br />in a shoebox<br /><span className="text-[hsl(var(--l-primary))]">at the yard sale.</span>
+              Your song, found<br />in a shoebox<br /><span className="text-[hsl(var(--l-primary))]">at a yard sale.</span>
             </h2>
             <p className="mt-5 max-w-[350px] text-[12px] leading-relaxed text-[hsl(var(--l-muted))] lg:max-w-[430px] lg:text-[15px]">
               Turn your recordings into a worn cassette that's been dubbed, played, and forgotten. Tape warmth, wandering pitch, hiss, and a little wear. It never leaves this device.
