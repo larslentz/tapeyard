@@ -104,7 +104,7 @@ export function PresetsPanel({
 
   return (
     <section className="rounded-md border bg-card/60 p-4 sm:p-5">
-      <PanelTitle n="02">Presets</PanelTitle>
+      <PanelTitle>Presets</PanelTitle>
       <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Factory shelf</p>
       <ul className="space-y-0.5">
         {presets.factory.map((p) => (

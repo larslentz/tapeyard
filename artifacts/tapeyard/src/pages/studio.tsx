@@ -192,7 +192,6 @@ export default function Studio() {
 
           <div className="flex flex-col gap-3 rounded-md border bg-card/60 p-4 sm:p-5">
             <PanelTitle
-              n="01"
               right={
                 <span className="font-mono text-[11px] tabular-nums text-muted-foreground" data-testid="text-time">
                   {fmtTime(tape.position)} / {fmtTime(duration)}
@@ -303,7 +302,6 @@ export default function Studio() {
         <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="rounded-md border bg-card/60 p-4 sm:p-5">
             <PanelTitle
-              n="03"
               right={
                 <button type="button" className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground" onClick={() => { tape.setSettings(defaults()); setPreset(null); setModified(false); }} data-testid="button-reset-settings">
                   <RotateCcw className="h-3 w-3" /> Reset
@@ -422,7 +420,7 @@ export default function Studio() {
 
         {/* ---------- Export ---------- */}
         <section className="rounded-md border bg-card/60 p-4 sm:p-5">
-          <PanelTitle n="05">Dub it down</PanelTitle>
+          <PanelTitle>Dub it down</PanelTitle>
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
             <div className="flex-1">
               <p className="text-sm">
@@ -463,8 +461,7 @@ export default function Studio() {
         {/* ---------- Suggested uses ---------- */}
         <section className="grid gap-6 rounded-md border bg-card/40 p-5 sm:p-7 md:grid-cols-[220px_minmax(0,1fr)]">
           <div>
-            <p className="font-mono text-[11px] text-primary">07</p>
-            <h2 className="mt-1 font-hand text-4xl font-bold leading-none">Suggested uses</h2>
+            <h2 className="font-hand text-4xl font-bold leading-none">Suggested uses</h2>
           </div>
           <div>
             <ul className="space-y-2.5 text-[15px] text-foreground/90">

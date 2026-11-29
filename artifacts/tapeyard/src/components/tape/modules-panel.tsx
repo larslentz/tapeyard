@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ChevronDown, Power } from 'lucide-react';
 import { defaults, moduleDefinitions, type Settings } from '@/audio/settings';
-import { Switch } from '@/components/ui/switch';
-import { Fader, Tip } from './controls';
+import { Fader } from './controls';
 import { cn } from '@/lib/utils';
 
-/** Advanced panel: every DSP module, generated from metadata, each with bypass. */
+/** Compact cassette signal chain, with independent bypass and disclosure controls. */
 export function ModulesPanel({ settings, setSettings }: { settings: Settings; setSettings: (fn: (s: Settings) => Settings) => void }) {
-  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const sectionId = useId();
   const base = defaults();
 
   const setParam = (id: string, key: string, v: number) =>
@@ -24,54 +24,59 @@ export function ModulesPanel({ settings, setSettings }: { settings: Settings; se
   const activeCount = moduleDefinitions.filter((d) => !settings.modules[d.id]?.bypass).length;
 
   return (
-    <section className="rounded-md border bg-card/60">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        data-testid="button-toggle-advanced"
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left sm:px-5"
-      >
-        <span className="font-mono text-[11px] text-primary">04</span>
-        <span className="text-[13px] font-semibold uppercase tracking-[0.18em]">Advanced</span>
-        <span className="font-mono text-[11px] text-muted-foreground">
+    <section aria-labelledby={`${sectionId}-title`} data-testid="section-signal-chain">
+      <div className="mb-3 flex items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Signal Chain</p>
+          <h2 id={`${sectionId}-title`} className="mt-1 text-lg font-bold leading-tight">The back room</h2>
+        </div>
+        <p className="text-right font-mono text-[10px] text-muted-foreground">
           {activeCount}/{moduleDefinitions.length} modules in path
-        </span>
-        <span className="h-px flex-1 bg-border" />
-        <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform duration-300', open && 'rotate-180')} />
-      </button>
-      {open && (
-        <div className="grid gap-3 border-t px-4 pb-5 pt-4 sm:px-5 md:grid-cols-2 xl:grid-cols-3">
-          {moduleDefinitions.map((def, i) => {
+        </p>
+      </div>
+        <div className="grid items-start gap-2.5 md:grid-cols-2">
+          {moduleDefinitions.map((def) => {
             const m = settings.modules[def.id] ?? base.modules[def.id];
             const bypass = !!m?.bypass;
+            const open = !!expanded[def.id];
+            const panelId = `${sectionId}-${def.id}`;
             return (
               <div
                 key={def.id}
-                className={cn('rise rounded-sm border p-3.5 transition-colors', bypass ? 'border-border/60 bg-transparent' : 'border-border bg-secondary/40')}
-                style={{ animationDelay: `${i * 25}ms` }}
+                className={cn('overflow-hidden rounded-lg border transition-colors', bypass ? 'border-border/60 bg-card/30' : 'border-border bg-card/70')}
                 data-testid={`card-module-${def.id}`}
               >
-                <div className="mb-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
-                      <h3 className={cn('text-sm font-semibold', bypass && 'text-muted-foreground line-through decoration-primary/60')}>
-                        <Tip tip={def.description}>{def.name}</Tip>
-                      </h3>
-                    </div>
-                  </div>
-                  <label className="flex shrink-0 items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {bypass ? 'Bypassed' : 'On'}
-                    <Switch
-                      checked={!bypass}
-                      onCheckedChange={(on) => setBypass(def.id, !on)}
+                <div className="flex items-center gap-3 px-3">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={!bypass}
                       aria-label={`${def.name} ${bypass ? 'bypassed' : 'active'}`}
+                      title={bypass ? `Enable ${def.name}` : `Bypass ${def.name}`}
+                      onClick={() => setBypass(def.id, !bypass)}
                       data-testid={`switch-bypass-${def.id}`}
-                    />
-                  </label>
+                      className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors', bypass ? 'border-border bg-secondary text-muted-foreground hover:text-foreground' : 'border-primary bg-primary text-primary-foreground hover:bg-primary/85')}
+                    >
+                      <Power className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  <h3 className="min-w-0 flex-1">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={panelId}
+                      onClick={() => setExpanded((current) => ({ ...current, [def.id]: !current[def.id] }))}
+                      className="flex min-h-[58px] w-full items-center gap-3 py-2.5 text-left"
+                      data-testid={`button-expand-module-${def.id}`}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className={cn('block text-[13px] font-semibold leading-snug', bypass && 'text-muted-foreground')}>{def.name}</span>
+                        <span className="mt-0.5 block text-[11px] font-normal leading-snug text-muted-foreground">{def.description}</span>
+                      </span>
+                      <ChevronDown aria-hidden="true" className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
+                    </button>
+                  </h3>
                 </div>
-                <div className={cn('space-y-2.5', bypass && 'pointer-events-none opacity-40')}>
+                <div id={panelId} hidden={!open} className={cn('space-y-2.5 border-t p-3.5', bypass && 'opacity-50')}>
                   {def.controls.map((c) => (
                     <Fader
                       key={c.key}
@@ -94,7 +99,6 @@ export function ModulesPanel({ settings, setSettings }: { settings: Settings; se
             );
           })}
         </div>
-      )}
     </section>
   );
 }

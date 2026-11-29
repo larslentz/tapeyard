@@ -124,10 +124,9 @@ export function Segmented<T extends string>(props: {
   );
 }
 
-export function PanelTitle({ n, children, right }: { n: string; children: ReactNode; right?: ReactNode }) {
+export function PanelTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-4 flex items-center gap-3">
-      <span className="font-mono text-[11px] text-primary">{n}</span>
       <h2 className="text-[13px] font-semibold uppercase tracking-[0.18em] text-foreground/90">{children}</h2>
       <span className="h-px flex-1 bg-border" />
       {right}

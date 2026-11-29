@@ -33,7 +33,7 @@ export function JCardPanel({ data, onTitle }: { data: Omit<JCardData, 'notes'>; 
 
   return (
     <section className="rounded-md border bg-card/60 p-4 sm:p-5">
-      <PanelTitle n="06">J-card</PanelTitle>
+      <PanelTitle>J-card</PanelTitle>
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="space-y-3">
           <label className="block text-xs text-muted-foreground">
