@@ -25,6 +25,10 @@ export default defineConfig(async ({ command }) => {
 
   return {
   base: basePath,
+  // Bake the version's build date into the static app, not the visitor's date.
+  define: {
+    __TAPEYARD_UPDATED_AT__: JSON.stringify(new Date().toISOString()),
+  },
   plugins: [
     react(),
     tailwindcss(),

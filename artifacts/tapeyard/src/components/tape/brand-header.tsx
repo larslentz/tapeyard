@@ -1,5 +1,15 @@
 import { Tip } from './controls';
 
+declare const __TAPEYARD_UPDATED_AT__: string;
+
+const updatedAt = __TAPEYARD_UPDATED_AT__;
+const updatedDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(updatedAt));
+
 /** One cassette-label identity shared by the file-loading page and studio. */
 export function BrandHeader() {
   return (
@@ -24,11 +34,16 @@ export function BrandHeader() {
       >
         by Lars Lentz
       </a>
-      <div className="ml-auto mt-2 flex shrink-0 items-center gap-2 self-start font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-        <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_6px_hsl(var(--accent)/0.5)]" />
-        <Tip tip="Decoding, processing and export all happen in this browser tab. Nothing is uploaded anywhere.">
-          <span data-testid="status-local">Local only</span>
-        </Tip>
+      <div className="ml-auto mt-2 flex shrink-0 flex-col items-end gap-1 self-start font-mono uppercase text-muted-foreground">
+        <div className="flex items-center gap-2 text-[10px] tracking-widest">
+          <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_6px_hsl(var(--accent)/0.5)]" />
+          <Tip tip="Decoding, processing and export all happen in this browser tab. Nothing is uploaded anywhere.">
+            <span data-testid="status-local">Local only</span>
+          </Tip>
+        </div>
+        <p className="text-[9px] tracking-wide" data-testid="text-last-updated">
+          Last updated: <time dateTime={updatedAt} title="Date this version was built (UTC)">{updatedDate}</time>
+        </p>
       </div>
     </div>
   );
