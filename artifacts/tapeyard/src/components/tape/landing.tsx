@@ -44,10 +44,10 @@ export function Landing({
             </p>
             <div className="mt-6 flex flex-wrap items-stretch gap-3">
               <button type="button" onClick={pick} disabled={busy} className="ty-landing-btn" data-testid="button-pick-file">
-                <Upload className="h-4 w-4" /> Choose audio
+                <Upload className="h-4 w-4" /> Choose audio.
               </button>
               <button type="button" onClick={onSample} disabled={busy} className="ty-landing-btn ty-landing-btn-sample" data-testid="button-sample-session">
-                <AudioLines className="h-4 w-4" aria-hidden="true" /> Try a sample session
+                <AudioLines className="h-4 w-4" aria-hidden="true" /> Try a sample session.
               </button>
             </div>
             <div aria-live="polite" role="status" className={cn('font-mono text-[11px] text-[hsl(var(--l-muted))]', busy && 'mt-3')} data-testid="status-busy">
