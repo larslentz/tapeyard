@@ -1,3 +1,76 @@
+// Kept standalone because this file is loaded as an AudioWorklet URL asset.
+// UI parity with src/audio/motion.ts is enforced by calibration tests.
+function motionTargets(p, age, deck) {
+  const x=Math.max(0,Math.min(100,p.amount??65))/100;
+  const scale=Math.max(0,Math.min(100,age))/100*({reference:.3,mid:.7,boombox:1.1,portable:1.6}[deck]/1.6);
+  return {wowPercent:3*x*x*scale,flutterPercent:x*x*scale,wowRate:p.wow,flutterRate:p.flutter,
+    drift:p.drift/100,scrape:p.scrape/100};
+}
+
+/**
+ * Calibrated motion integrates READ-HEAD SPEED, not delay amplitude.
+ * A sinusoid with depth d% contributes exactly (d/100)*sin(phase) to
+ * fractional speed. Stable delay excursion is d/100/(2*pi*f) seconds.
+ * Summing is linear, with no normalization or waveform clipping.
+ */
+class MotionDSP {
+  constructor(rate, size, targets, seed=1985) {
+    this.rate=rate;this.size=size;this.slew=1-Math.exp(-1/(rate*.02));
+    this.target={};this.value={};this.phases=[0,0,0,0,0];
+    this.delay=.075;this.speed=1;this.guardFrames=0;
+    this.set(targets);Object.assign(this.value,this.target);
+    this.setSeed(seed);this.start(0);
+  }
+  set(t) {
+    const finite=(v,min,max,fallback=0)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
+    const wowRate=finite(t.wowRate,0,5.9),flutterRate=finite(t.flutterRate,0,60);
+    const wow=wowRate>=.1?finite(t.wowPercent,0,3)/100:0;
+    const flutter=flutterRate>=6?finite(t.flutterPercent,0,1)/100:0;
+    this.target={wow,flutter,wowRate,flutterRate,
+      drift:wow*.1*finite(t.drift,0,1),scrape:flutter*.1*finite(t.scrape,0,1)};
+  }
+  setSeed(seed) {
+    if(this.seed===seed)return;
+    this.seed=seed;
+    let n=(seed>>>0)||1;
+    const phase=()=>{n^=n<<13;n^=n>>>17;n^=n<<5;return (n>>>0)/4294967296*Math.PI*2;};
+    const previous=this.driftPhases;
+    this.driftPhases=[phase(),phase()];
+    if(previous)for(let i=0;i<2;i++)this.phases[i+2]=(this.phases[i+2]+this.driftPhases[i]-previous[i]+Math.PI*2)%(Math.PI*2);
+  }
+  components() {
+    const v=this.value;
+    // The drift weights sum to one: its peak is bounded by v.drift.
+    return [[v.wow,v.wowRate],[v.flutter,v.flutterRate],[v.drift*.6,.05],[v.drift*.4,.11],[v.scrape,83]];
+  }
+  start(seconds) {
+    seconds=Number.isFinite(seconds)?Math.max(0,seconds):0;
+    this.phases=this.components().map(([,f],i)=>(Math.PI*2*f*seconds+(i===2?this.driftPhases[0]:i===3?this.driftPhases[1]:0))%(Math.PI*2));
+    this.delay=.075+this.components().reduce((sum,[depth,f],i)=>sum+(f>=.0001?depth*Math.cos(this.phases[i])/(Math.PI*2*f):0),0);
+  }
+  next() {
+    const v=this.value,tau=Math.PI*2;
+    for(const key of ['wow','flutter','wowRate','flutterRate','drift','scrape'])
+      v[key]+=(this.target[key]-v[key])*this.slew;
+    const phases=this.phases;
+    const deviation=v.wow*Math.sin(phases[0])+v.flutter*Math.sin(phases[1])
+      +v.drift*(.6*Math.sin(phases[2])+.4*Math.sin(phases[3]))+v.scrape*Math.sin(phases[4]);
+    // A smooth directional guard prevents read-head over/underflow even with
+    // adversarial rate automation. It is inactive throughout normal sweeps.
+    const distance=deviation>0?this.delay-2/this.rate:(this.size-2)/this.rate-this.delay;
+    const z=Math.max(0,Math.min(1,distance/.005)),guard=z*z*(3-2*z);
+    if(guard<1)this.guardFrames++;
+    const actual=deviation*guard;
+    this.delay-=actual/this.rate;this.speed=1+actual;
+    phases[0]=(phases[0]+tau*v.wowRate/this.rate)%tau;
+    phases[1]=(phases[1]+tau*v.flutterRate/this.rate)%tau;
+    phases[2]=(phases[2]+tau*.05/this.rate)%tau;
+    phases[3]=(phases[3]+tau*.11/this.rate)%tau;
+    phases[4]=(phases[4]+tau*83/this.rate)%tau;
+    return this.delay;
+  }
+}
+
 /* Seeded cassette DSP. Ring-buffer interpolation is used instead of changing
  * playbackRate, keeping transport position and export duration predictable. */
 class TapeProcessor extends AudioWorkletProcessor {
@@ -10,11 +83,10 @@ class TapeProcessor extends AudioWorkletProcessor {
     this.rings=[new Float32Array(this.size),new Float32Array(this.size)];
     this.low=[0,0];this.bass=[0,0];this.previous=[0,0];this.env=0;this.drift=0;this.target=0;this.dip=0;this.sag=0;this.cluster=0;
     this.meterFrames=0;this.drySum=0;this.wetSum=0;this.count=0;
-    this.motion=this.id==='motion'?{
-      depth:0,wow:this.s.modules.motion.params.wow,flutter:this.s.modules.motion.params.flutter,
-      drift:this.s.modules.motion.params.drift/100,scrape:this.s.modules.motion.params.scrape/100,
-      wowPhase:0,flutterPhase:0,scrapePhase:0,delay:.015,
-    }:null;
+    if(this.id==='motion'){
+      this.calibratedMotion=new MotionDSP(sampleRate,this.size,motionTargets(this.s.modules.motion.params,this.s.age,this.s.deck),this.s.seed);
+      this.motionStart=o.motionStart;this.motionOffset=o.motionOffset??0;this.motionStarted=false;
+    }
     this.port.onmessage=e=>{if(e.data.dispose)this.dead=true;if(e.data.settings)this.s=e.data.settings;};
   }
   random(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;this.seed=x>>>0;return this.seed/4294967296;}
@@ -28,33 +100,23 @@ class TapeProcessor extends AudioWorkletProcessor {
     const tau=Math.PI*2,deck={reference:.3,mid:.7,boombox:1.1,portable:1.6}[s.deck];
     const nr=!s.modules.nr.bypass?{off:1,B:.46,C:.22}[s.noiseReduction]:1;
     const error=!s.modules.nr.bypass?s.modules.nr.params.error:0;
-    const motionSlew=1-Math.exp(-1/(sampleRate*.02));
+    if(this.calibratedMotion){
+      this.calibratedMotion.set(motionTargets(p,s.age,s.deck));
+      this.calibratedMotion.setSeed(s.seed);
+    }
     for(let i=0;i<output[0].length;i++,this.frame++,this.pos=(this.pos+1)&this.mask){
       const t=(this.frame/sampleRate)-this.start+this.offset;
       const l=input[0]?.[i]||0,r=input[1]?.[i]??l;
       const level=Math.max(Math.abs(l),Math.abs(r));this.env+=(level-this.env)*.001;
       if(this.frame%Math.max(1,Math.floor(sampleRate*.3))===0)this.target=(this.random()*2-1);
       this.drift+=(this.target-this.drift)*.00002;
-      if(this.motion){
-        const m=this.motion;
-        // Give ordinary wear settings an audible response without changing
-        // stored preset values. Age zero is still a completely clean path.
-        m.depth+=(p.depth/100*Math.sqrt(a)*deck-m.depth)*motionSlew;
-        m.wow+=(p.wow-m.wow)*motionSlew;
-        m.flutter+=(p.flutter-m.flutter)*motionSlew;
-        m.drift+=(p.drift/100-m.drift)*motionSlew;
-        m.scrape+=(p.scrape/100-m.scrape)*motionSlew;
-        const wow=Math.sin(m.wowPhase),flutter=Math.sin(m.flutterPhase);
-        const variation=.7*wow+.5*flutter+this.drift*m.drift+Math.sin(m.scrapePhase)*m.scrape/5;
-        // Reserve headroom for the slowest wow rate, avoiding a clipped delay
-        // at high depth. Normal settings retain the existing 15 ms baseline.
-        const center=Math.max(.015,m.depth*.7/(tau*.1)+.002);
-        m.delay=center+m.depth*(.7*wow/(tau*m.wow)+.5*flutter/(tau*m.flutter)+this.drift*m.drift*.035+variation*m.scrape*.0003);
-        // Integrate phase rather than multiplying the entire elapsed time by
-        // a new rate, so dragging a rate cannot jump/reset the oscillator.
-        m.wowPhase=(m.wowPhase+tau*m.wow/sampleRate)%tau;
-        m.flutterPhase=(m.flutterPhase+tau*m.flutter/sampleRate)%tau;
-        m.scrapePhase=(m.scrapePhase+tau*83/sampleRate)%tau;
+      if(this.calibratedMotion){
+        const clock=typeof currentTime==='number'?currentTime+i/sampleRate:this.frame/sampleRate;
+        const relative=this.motionStart===undefined?t:clock-this.motionStart+this.motionOffset;
+        if(relative>=-1e-9){
+          if(!this.motionStarted){this.calibratedMotion.start(Math.max(0,relative));this.motionStarted=true;}
+          this.calibratedMotion.next();
+        }
       }
       if(this.id==='damage'){
         const rate=p.dropouts/60*(1+p.worn/100*2);
@@ -81,7 +143,7 @@ class TapeProcessor extends AudioWorkletProcessor {
             y+=(y-this.low[ch])*(10**(p.bias*a/40)-1);break;
           }
           case 'motion':{
-            y=this.delay(ch,this.motion.delay);break;
+            y=this.delay(ch,this.calibratedMotion.delay);break;
           }
           case 'response':{
             const top={I:12500,II:16500,IV:20000}[s.tape];

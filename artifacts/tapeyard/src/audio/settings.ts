@@ -1,4 +1,5 @@
 export interface Settings {
+  motionVersion: 2;
   age: number; tape: 'I' | 'II' | 'IV'; deck: 'boombox' | 'mid' | 'reference' | 'portable';
   noiseReduction: 'off' | 'B' | 'C'; seed: number; lockSeed: boolean; mix: number; output: number;
   modules: Record<string, { bypass: boolean; params: Record<string, number> }>;
@@ -14,11 +15,11 @@ export const moduleDefinitions = [
     control('bias','Bias',-6,6,0,'dB','Shifts treble response and distortion.'),
     control('compression','Compression',0,100,35,'%','Softens transients like overloaded tape.')] },
   { id: 'motion', name: 'Wow & flutter', description: 'Unsteady motors and a wandering tape path.', controls: [
-    control('depth','Wow / flutter depth',0,1,.2,'%','Pitch movement strength. Increase this for more audible wobble; Age and deck grade also shape the result.',.01),
-    control('wow','Wow rate',.1,5.9,.7,'Hz','Speed of slow pitch variation, not its strength. Use depth to increase the amount.',.1),
-    control('flutter','Flutter rate',6,60,12,'Hz','Speed of faster pitch variation, not its strength. Use depth to increase the amount.',.5),
-    control('drift','Slow drift',0,100,20,'%','Seeded random motor speed wander.'),
-    control('scrape','Scrape flutter',0,100,8,'%','Fast, jittery tape-to-head vibration.')] },
+    control('amount','Wow / Flutter Amount',0,100,65,'','Creative amount, not a physical percentage. Squared mapping: maximum nominal wow 3% and flutter 1% peak speed deviation, scaled by Age and deck grade.',.1),
+    control('wow','Wow rate',.1,5.9,.7,'Hz','Speed of slow pitch variation, not its strength. Use Amount to increase the movement.',.1),
+    control('flutter','Flutter rate',6,60,12,'Hz','Speed of faster pitch variation, not its strength. Use Amount to increase the movement.',.5),
+    control('drift','Slow drift',0,100,20,'%','Relative drift contribution: bounded seeded motor wander, up to one tenth of the wow component.'),
+    control('scrape','Scrape flutter',0,100,8,'%','Relative scrape contribution: 83 Hz modulation, up to one tenth of the flutter component.')] },
   { id: 'response', name: 'Tape response & azimuth', description: 'Head bump, softened highs and head alignment.', controls: [
     control('bump','Head bump',0,8,2,'dB','Low-frequency resonance of the playback head.',.1),
     control('loss','High-frequency loss',0,100,25,'%','Rolls off the top end.'),
@@ -51,13 +52,15 @@ export const moduleDefinitions = [
     control('limiter','Output limiter',0,1,1,'','Limits peaks before a final digital safety ceiling.')] },
 ];
 export function defaults(): Settings {
-  return { age: 50, tape: 'I', deck: 'boombox', noiseReduction: 'off', seed: 1985, lockSeed: true, mix: 100, output: 0,
+  return { motionVersion: 2, age: 50, tape: 'I', deck: 'boombox', noiseReduction: 'off', seed: 1985, lockSeed: true, mix: 100, output: 0,
     modules: Object.fromEntries(moduleDefinitions.map(m => [m.id, { bypass: false, params: Object.fromEntries(m.controls.map(c => [c.key,c.value])) }])) };
 }
 export function sanitizeSettings(input: unknown): Settings {
   const d = defaults();
   if (!input || typeof input !== 'object') return d;
   const s = input as Record<string, unknown>;
+  if (s.motionVersion !== undefined && s.motionVersion !== 1 && s.motionVersion !== 2)
+    throw Error('This preset uses an unsupported wow/flutter settings version.');
   const bounded = (v: unknown, min: number, max: number, fallback: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max,v)) : fallback;
   d.age = bounded(s.age,0,100,d.age); d.mix = bounded(s.mix,0,100,d.mix); d.output = bounded(s.output,-24,24,0);
   d.seed = Math.floor(bounded(s.seed,1,4294967295,1985)); d.lockSeed = typeof s.lockSeed === 'boolean' ? s.lockSeed : true;
@@ -70,20 +73,26 @@ export function sanitizeSettings(input: unknown): Settings {
     d.modules[m.id].bypass = state.bypass === true;
     for (const c of m.controls) d.modules[m.id].params[c.key] = bounded(state.params?.[c.key],c.min,c.max,c.value);
   }
+  const oldMotion = (s.modules as Record<string, Settings['modules'][string]> | undefined)?.motion;
+  if (s.motionVersion === 1 || (s.motionVersion === undefined && typeof oldMotion?.params?.amount !== 'number')) {
+    const depth = bounded(oldMotion?.params?.depth, 0, 1, .2);
+    // Deliberate retuning, not old-sound compatibility: old 0.20 -> Amount 65.
+    d.modules.motion.params.amount = Math.min(100, 65 * Math.sqrt(depth / .2));
+  }
   return d;
 }
 function preset(id: string, name: string, era: string, changes: Partial<Settings>, mods: Record<string, Record<string,number>> = {}) {
-  const s = { ...defaults(), ...changes };
+  const s: Settings = { ...defaults(), ...changes };
   for (const [id,p] of Object.entries(mods)) Object.assign(s.modules[id].params,p);
   return {id,name,era,settings:s};
 }
 export const factoryPresets = [
   preset('boombox','Boombox Dub 1985','1985',{age:58}),
-  preset('pocket','Pocket Player Mixtape','1992',{deck:'portable',age:65},{motion:{depth:.35},noise:{hiss:-42}}),
-  preset('car','Car Deck, Chewed','1988',{age:76,deck:'mid'},{damage:{chewed:65,dropouts:9},motion:{depth:.4}}),
-  preset('chrome','Chrome-Tape Demo','1994',{age:32,tape:'II',deck:'mid',noiseReduction:'B'},{noise:{hiss:-57}}),
-  preset('basement','Basement 4-Track','1989',{age:62,tape:'II'},{dub:{passes:3},saturation:{record:13}}),
-  preset('thrift','Thrift-Store Find, Sticky and Worn','1981',{age:88},{damage:{worn:68,chewed:30,dropouts:13},noise:{hiss:-36}}),
-  preset('radio','Radio-Recorded Mixtape','1991',{age:59,deck:'mid'},{print:{level:30,delay:.28},stereo:{width:65},response:{loss:52}}),
-  preset('clean','Barely Played Clean Tape','1998',{age:14,tape:'IV',deck:'reference',noiseReduction:'C'},{noise:{hiss:-67},motion:{depth:.08},damage:{dropouts:0}}),
+  preset('pocket','Pocket Player Mixtape','1992',{deck:'portable',age:65},{motion:{amount:75},noise:{hiss:-42}}),
+  preset('car','Car Deck, Chewed','1988',{age:76,deck:'mid'},{damage:{chewed:65,dropouts:9},motion:{amount:80}}),
+  preset('chrome','Chrome-Tape Demo','1994',{age:32,tape:'II',deck:'mid',noiseReduction:'B'},{motion:{amount:35},noise:{hiss:-57}}),
+  preset('basement','Basement 4-Track','1989',{age:62,tape:'II'},{motion:{amount:70},dub:{passes:3},saturation:{record:13}}),
+  preset('thrift','Thrift-Store Find, Sticky and Worn','1981',{age:88},{motion:{amount:90},damage:{worn:68,chewed:30,dropouts:13},noise:{hiss:-36}}),
+  preset('radio','Radio-Recorded Mixtape','1991',{age:59,deck:'mid'},{motion:{amount:60},print:{level:30,delay:.28},stereo:{width:65},response:{loss:52}}),
+  preset('clean','Barely Played Clean Tape','1998',{age:14,tape:'IV',deck:'reference',noiseReduction:'C'},{noise:{hiss:-67},motion:{amount:20},damage:{dropouts:0}}),
 ];

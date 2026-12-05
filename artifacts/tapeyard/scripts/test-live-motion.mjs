@@ -57,7 +57,7 @@ function rmsDifference(a, b, from) {
 for (const sampleRate of [44100, 48000]) {
   test(`live depth, wow and flutter updates change audio at the reported settings (${sampleRate} Hz)`, () => {
     const base = render({ sampleRate });
-    for (const [parameter, value, minimum] of [['depth', 1, 0.01], ['wow', 3, 0.01], ['flutter', 40, 0.008]]) {
+    for (const [parameter, value, minimum] of [['amount', 100, 0.01], ['wow', 3, 0.01], ['flutter', 40, 0.008]]) {
       const changed = render({ sampleRate, change: { [parameter]: value } });
       const difference = rmsDifference(base.channels[0], changed.channels[0], Math.round(sampleRate * 1.2));
       assert.ok(difference > minimum, `${parameter} live update was too weak: ${difference}`);
@@ -74,13 +74,13 @@ test('changing the wow rate does not cause a discontinuous phase jump', () => {
 });
 
 test('the slowest wow at maximum wear/depth has enough delay headroom', () => {
-  const result = render({ seconds: 11, age: 100, deck: 'portable', params: { depth: 1, wow: 0.1, flutter: 6, drift: 0, scrape: 0 } });
+  const result = render({ seconds: 11, age: 100, deck: 'portable', params: { amount: 100, wow: 0.1, flutter: 6, drift: 0, scrape: 0 } });
   assert.ok(result.minDelay > 0.0015, `delay should not hit the old 1 ms clamp: ${result.minDelay}`);
-  assert.ok(result.maxDelay < 0.08);
+  assert.ok(result.maxDelay < 0.2);
 });
 
 test('Age zero remains clean, and seeded playback remains reproducible', () => {
-  const { channels } = render({ age: 0, change: { depth: 1, wow: 5.9, flutter: 60 } });
+  const { channels } = render({ age: 0, change: { amount: 100, wow: 5.9, flutter: 60 } });
   for (let i = 0; i < channels[0].length; i++) {
     const expected = Math.fround(0.3 * Math.sin(2 * Math.PI * 1000 * i / 44100));
     assert.equal(channels[0][i], expected);

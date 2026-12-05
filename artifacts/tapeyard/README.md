@@ -23,7 +23,7 @@ Top level: Age macro (0-100), tape type (I/II/IV), deck grade (boombox, mid-rang
 | --- | --- |
 | Stereo | Width 0–150%, mono sum, crosstalk 0–30% |
 | Saturation | Record level −12…+18 dB (default +9), bias −6…+6 dB, compression 0–100% |
-| Wow / flutter | Depth 0–1% (default 0.2%), wow 0.1–5.9 Hz, flutter 6–60 Hz, drift and scrape 0–100% |
+| Wow / flutter | Amount 0–100 (squared creative macro: nominal wow 0–3%, flutter 0–1% peak speed); wow 0.1–5.9 Hz, flutter 6–60 Hz, bounded drift and scrape |
 | Tape response | Head bump 0–8 dB, high-frequency loss 0–100%, azimuth −6…+6 arcmin |
 | Noise reduction | Off / B / C playback approximations, mismatch −3…+3 dB |
 | Print-through | Level 0–100%, layer spacing 0.15–2 seconds |
@@ -38,6 +38,8 @@ Top level: Age macro (0-100), tape type (I/II/IV), deck grade (boombox, mid-rang
 Tape type changes saturation, treble response and noise. Deck grade independently changes motor stability and response. Age scales effect intensity, not modulation frequencies, side-change length or copy count. Noise reduction and worn-tape effects are creative approximations, not physical tape restoration tools. Real sticky-shed binder breakdown predominantly affects reel-to-reel and videotape, not blank consumer cassettes.
 
 Keyboard: Space play/pause, A toggle A/B, L loop, Left/Right seek 5 s, Home back to start. Shortcuts are ignored while typing or inside dialogs.
+
+All factory presets use the calibrated Wow / Flutter Amount macro and show the effective physical component peaks after Age/deck scaling. Saved/imported old presets are updated in place to the new parameters; old sounds are deliberately not preserved. Preset files export as version 2, and old files remain importable. See [the wow/flutter audit](docs/wow-flutter-audit.md) for exact mappings, retuning, migration, measurements and listening-test limitations.
 
 ## Approximations and honest notes
 

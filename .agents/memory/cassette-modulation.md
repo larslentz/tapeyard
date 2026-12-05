@@ -1,10 +1,16 @@
 ---
-name: Cassette modulation audibility
-description: Why live wow/flutter verification must cover ordinary listening settings as well as parameter delivery.
+name: Cassette modulation contract
+description: User requirements for calibrated motion, honest verification, and retuning existing presets.
 ---
 
-Check wow/flutter strength at ordinary listening settings, not just extreme depth or whether the processor receives updates.
+Physical wow/flutter percentages must mean unweighted peak playback-speed deviation. A combined creative strength control must not masquerade as a calibrated percentage; do not call these measurements WRMS or DIN.
 
-**Why:** The user could change slider values but could not hear the difference at Age 58%, Mix 100%, and depth 0.20%, with the processed monitor selected and the module enabled. Numerical checks confirmed live updates worked; the effect was too subtle, particularly flutter. A passing parameter-delivery test alone did not address that experience.
+**Why:** The user could not hear earlier changes even with valid monitoring and effect settings, then supplied a specific calibration contract. Detecting different output samples was insufficient; heuristic gain increases did not resolve the request.
 
-**How to apply:** Assess audible response separately from control wiring. Keep rate controls responsible for speed and depth responsible for strength, preserve the clean result at Age zero, and avoid discontinuities when rates change during playback.
+**How to apply:** Verify measured tone/read-head frequency excursions and rate independence, as well as the UI-to-processor path. Keep Age/deck scaling explicit, and distinguish automated audio checks from actual listening.
+
+Do not reintroduce a legacy-sound mode for the wow/flutter redesign. Update factory and saved presets to the new parameters rather than retaining their old sound.
+
+**Why:** The user explicitly said, “Don't preserve old presets. Update them with the new parameters.”
+
+**How to apply:** Migrate existing records in place and keep unrelated settings and preset identity intact. The audit report in the app documents the current mapping and test limitations.

@@ -1,1 +1,1 @@
-- [Cassette modulation audibility](cassette-modulation.md) — assess wow/flutter at ordinary preset settings, not only at maximum depth.
+- [Cassette modulation contract](cassette-modulation.md) — physical peak calibration, honest test claims, and updating presets rather than preserving legacy sound.

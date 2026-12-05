@@ -31,7 +31,7 @@ async function createGraph(c:BaseAudioContext,buffer:AudioBuffer,s:Settings,offs
   await initialize(c);
   const start=c.currentTime+(offline?0:.025),gap=gapFor(s),duration=buffer.duration+gap,mid=buffer.duration/2;
   const extra={start:start-c.currentTime,offset,duration};
-  const modules:DSPModule[]=[new Stereo(c,s),new Saturation(c,s),new Motion(c,s),new Response(c,s),new NoiseReduction(c,s),new PrintThrough(c,s),new Dub(c,s),new Noise(c,s),new Mechanism(c,s,extra),new Damage(c,s),new Transport(c,s,extra),new Room(c,s)];
+  const modules:DSPModule[]=[new Stereo(c,s),new Saturation(c,s),new Motion(c,s,{motionStart:start,motionOffset:offset}),new Response(c,s),new NoiseReduction(c,s),new PrintThrough(c,s),new Dub(c,s),new Noise(c,s),new Mechanism(c,s,extra),new Damage(c,s),new Transport(c,s,extra),new Room(c,s)];
   const input=c.createGain(),dryMix=c.createGain(),wetMix=c.createGain(),dry=c.createGain(),wet=c.createGain(),level=c.createGain(),ghost=c.createGain();
   const analyser=c.createAnalyser(),dryMeter=c.createAnalyser(),wetMeter=c.createAnalyser();
   for(const meter of [analyser,dryMeter,wetMeter])meter.fftSize=2048;
@@ -126,7 +126,10 @@ export class TapeEngine {
       graph=await createGraph(this.context,this.buffer,this.settings,this.offset,false);
     }catch(error){this.playing=false;throw error;}
     if(token!==this.operation){graph.dispose();return;}
-    this.graph=graph;this.analyser=graph.analyser;this.playing=true;this.matched=1;this.setOriginal(this.original);
+    this.graph=graph;this.analyser=graph.analyser;this.playing=true;this.matched=1;
+    // Edits can arrive while addModule/createGraph is awaiting initialization.
+    // Apply the newest live values rather than leaving the graph's snapshot.
+    this.update(this.settings);this.setOriginal(this.original);
     const dryData=new Float32Array(graph.dryMeter.fftSize),wetData=new Float32Array(graph.wetMeter.fftSize);
     this.timer=setInterval(()=>{
       if(!this.playing||!this.graph)return;
