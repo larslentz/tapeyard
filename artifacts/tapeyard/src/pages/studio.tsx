@@ -72,6 +72,11 @@ export default function Studio() {
     setTitle((t) => t || f.name.replace(/\.[^.]+$/, ''));
   };
 
+  const onSample = async () => {
+    const loaded = await tape.loadSample();
+    if (loaded) setTitle('Pastoral Breakbeat');
+  };
+
   // Keyboard shortcuts. Ignored while typing or inside dialogs.
   const keysRef = useRef({ tape, has, locked });
   keysRef.current = { tape, has, locked };
@@ -122,6 +127,7 @@ export default function Studio() {
         error={tape.error}
         onDismissError={() => tape.setError(null)}
         onFile={(f) => void onFile(f)}
+        onSample={() => void onSample()}
       />
     );
   }

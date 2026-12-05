@@ -1,5 +1,6 @@
 // Fail CI if the published subpath or offline audio dependencies are missing.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,15 @@ const html = read('index.html');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const worker = read('sw.js');
 const files = readdirSync(join(root, 'assets'));
+// Only the owner's explicit public demo may ship; user-loaded recordings
+// must never become part of the published site.
+const sample = files.find((file) => /^pastoral-breakbeat-sample-[\w-]+\.mp3$/.test(file));
+assert.ok(sample, 'Missing public sample session MP3');
+const samplePath = join(root, 'assets', sample);
+const sampleSource = resolve(dirname(fileURLToPath(import.meta.url)), '../src/assets/pastoral-breakbeat-sample.mp3');
+const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
+assert.equal(sha256(samplePath), sha256(sampleSource), 'Public sample must match the supplied recording');
+assert.ok(worker.includes(sample), 'Public sample is not precached for offline use');
 const localAsset = (url) => {
   assert.ok(url.startsWith(base), `Asset escaped the Pages base path: ${url}`);
   assert.ok(existsSync(join(root, url.slice(base.length).split(/[?#]/)[0])), `Missing asset: ${url}`);
@@ -42,7 +52,7 @@ function checkFiles(dir) {
     assert.ok(!name.startsWith('.'), `Unexpected hidden file in Pages artifact: ${name}`);
     const path = join(dir, name);
     if (statSync(path).isDirectory()) checkFiles(path);
-    else assert.ok(!/\.(?:wav|mp3|flac|aiff?|m4a|ogg|env)$/i.test(name), `Unexpected private/audio file in Pages artifact: ${name}`);
+    else if (path !== samplePath) assert.ok(!/\.(?:wav|mp3|flac|aiff?|m4a|ogg|env)$/i.test(name), `Unexpected private/audio file in Pages artifact: ${name}`);
   }
 }
 checkFiles(root);

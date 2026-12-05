@@ -55,7 +55,7 @@ export default defineConfig(async ({ command }) => {
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,wasm,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,wasm,json,mp3}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },
     }),

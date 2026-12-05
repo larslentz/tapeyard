@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TapeEngine } from '@/audio/engine';
 import { defaults, type Settings } from '@/audio/settings';
 import { downloadAudio } from '@/audio/export';
+import sampleSessionUrl from '@/assets/pastoral-breakbeat-sample.mp3?url';
 
 export type BusyKind = 'loading' | 'rendering' | 'exporting';
 export interface BusyState {
@@ -158,6 +159,21 @@ export function useTape() {
     [engine, exclusive, adopt],
   );
 
+  const loadSample = useCallback(
+    () =>
+      exclusive({ kind: 'loading', label: 'Loading sample session', progress: null }, async () => {
+        if (engine.playing) engine.pause();
+        setPlaying(false);
+        const response = await fetch(sampleSessionUrl);
+        if (!response.ok) throw new Error('Could not load the sample session. Check your connection and try again.');
+        const file = new File([await response.blob()], 'Pastoral Breakbeat.mp3', { type: 'audio/mpeg' });
+        const buf = await engine.load(file);
+        adopt(buf, file.name, true);
+        return true;
+      }),
+    [engine, exclusive, adopt],
+  );
+
   const play = useCallback(async () => {
     if (!engine.buffer || busyRef.current) return;
     try {
@@ -268,6 +284,7 @@ export function useTape() {
     setError,
     loadFile,
     loadDemo,
+    loadSample,
     play,
     pause,
     toggle,

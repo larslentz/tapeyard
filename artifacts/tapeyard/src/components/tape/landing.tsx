@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AlertTriangle, ChevronDown, Keyboard, ShieldCheck, Upload, X } from 'lucide-react';
+import { AlertTriangle, AudioLines, ChevronDown, Keyboard, ShieldCheck, Upload, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Cassette } from './cassette';
 import { BrandHeader } from './brand-header';
@@ -12,6 +12,7 @@ export function Landing({
   error,
   onDismissError,
   onFile,
+  onSample,
 }: {
   accept: string;
   busy: boolean;
@@ -19,6 +20,7 @@ export function Landing({
   error: string | null;
   onDismissError: () => void;
   onFile: (f: File | undefined) => void;
+  onSample: () => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
@@ -40,9 +42,14 @@ export function Landing({
             <p className="mt-5 max-w-[350px] text-[12px] leading-relaxed text-[hsl(var(--l-muted))] lg:max-w-[430px] lg:text-[15px]">
               Turn your recordings into a worn cassette that's been dubbed, played, and forgotten. Tape warmth, wandering pitch, hiss, and a little wear. It never leaves this device.
             </p>
-            <button type="button" onClick={pick} disabled={busy} className="ty-landing-btn mt-6" data-testid="button-pick-file">
-              <Upload className="h-4 w-4" /> Choose audio
-            </button>
+            <div className="mt-6 flex flex-wrap items-stretch gap-3">
+              <button type="button" onClick={pick} disabled={busy} className="ty-landing-btn" data-testid="button-pick-file">
+                <Upload className="h-4 w-4" /> Choose audio
+              </button>
+              <button type="button" onClick={onSample} disabled={busy} className="ty-landing-btn ty-landing-btn-sample" data-testid="button-sample-session">
+                <AudioLines className="h-4 w-4" aria-hidden="true" /> Try a sample session
+              </button>
+            </div>
             <div aria-live="polite" role="status" className={cn('font-mono text-[11px] text-[hsl(var(--l-muted))]', busy && 'mt-3')} data-testid="status-busy">
               {busy ? `${busyLabel ?? 'Loading'}...` : null}
             </div>
