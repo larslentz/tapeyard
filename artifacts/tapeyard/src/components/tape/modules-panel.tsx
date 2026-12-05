@@ -99,6 +99,11 @@ export function ModulesPanel({ settings, setSettings }: { settings: Settings; se
                       Transport clicks occur only at the start and end of the track. Restart playback from the beginning to hear the start click.
                     </p>
                   )}
+                  {def.id === 'motion' && (
+                    <p className="text-[11px] leading-relaxed text-muted-foreground">
+                      Depth sets the strength of the wobble; Wow rate and Flutter rate set its speed. Changes apply during playback.
+                    </p>
+                  )}
                 </div>
               </div>
             );

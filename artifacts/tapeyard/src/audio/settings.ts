@@ -14,9 +14,9 @@ export const moduleDefinitions = [
     control('bias','Bias',-6,6,0,'dB','Shifts treble response and distortion.'),
     control('compression','Compression',0,100,35,'%','Softens transients like overloaded tape.')] },
   { id: 'motion', name: 'Wow & flutter', description: 'Unsteady motors and a wandering tape path.', controls: [
-    control('depth','Wow / flutter depth',0,1,.2,'%','Pitch movement depth, up to one percent.',.01),
-    control('wow','Wow rate',.1,5.9,.7,'Hz','Slow pitch modulation below six hertz.',.1),
-    control('flutter','Flutter rate',6,60,12,'Hz','Faster pitch modulation.',.5),
+    control('depth','Wow / flutter depth',0,1,.2,'%','Pitch movement strength. Increase this for more audible wobble; Age and deck grade also shape the result.',.01),
+    control('wow','Wow rate',.1,5.9,.7,'Hz','Speed of slow pitch variation, not its strength. Use depth to increase the amount.',.1),
+    control('flutter','Flutter rate',6,60,12,'Hz','Speed of faster pitch variation, not its strength. Use depth to increase the amount.',.5),
     control('drift','Slow drift',0,100,20,'%','Seeded random motor speed wander.'),
     control('scrape','Scrape flutter',0,100,8,'%','Fast, jittery tape-to-head vibration.')] },
   { id: 'response', name: 'Tape response & azimuth', description: 'Head bump, softened highs and head alignment.', controls: [

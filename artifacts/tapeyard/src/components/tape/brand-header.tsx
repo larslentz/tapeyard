@@ -15,14 +15,18 @@ export function BrandHeader() {
   return (
     <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
       <div>
-        <div
-          className="label-paper relative flex items-center overflow-hidden rounded-[3px] py-1 pl-3 pr-4 shadow-[0_3px_0_hsl(24_40%_3%)]"
+        <a
+          href={import.meta.env.BASE_URL}
+          aria-label="Reload Tapeyard"
+          title="Reload Tapeyard"
+          data-testid="link-reload-app"
+          className="label-paper relative flex items-center overflow-hidden rounded-[3px] py-1 pl-3 pr-4 shadow-[0_3px_0_hsl(24_40%_3%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           style={{ backgroundSize: '100% 22px', backgroundPositionY: '-6px' }}
         >
           <span className="absolute inset-x-0 bottom-[7px] h-[5px] bg-primary" />
           <span className="absolute inset-x-0 bottom-[3px] h-[2px] bg-accent" />
           <h1 className="relative z-10 font-hand text-[28px] font-bold leading-none" data-testid="text-brand">Tapeyard</h1>
-        </div>
+        </a>
         <p className="mt-1 text-[12px] text-muted-foreground">Make new sound old.</p>
       </div>
       <a

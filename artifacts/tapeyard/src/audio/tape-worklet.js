@@ -10,6 +10,11 @@ class TapeProcessor extends AudioWorkletProcessor {
     this.rings=[new Float32Array(this.size),new Float32Array(this.size)];
     this.low=[0,0];this.bass=[0,0];this.previous=[0,0];this.env=0;this.drift=0;this.target=0;this.dip=0;this.sag=0;this.cluster=0;
     this.meterFrames=0;this.drySum=0;this.wetSum=0;this.count=0;
+    this.motion=this.id==='motion'?{
+      depth:0,wow:this.s.modules.motion.params.wow,flutter:this.s.modules.motion.params.flutter,
+      drift:this.s.modules.motion.params.drift/100,scrape:this.s.modules.motion.params.scrape/100,
+      wowPhase:0,flutterPhase:0,scrapePhase:0,delay:.015,
+    }:null;
     this.port.onmessage=e=>{if(e.data.dispose)this.dead=true;if(e.data.settings)this.s=e.data.settings;};
   }
   random(){let x=this.seed;x^=x<<13;x^=x>>>17;x^=x<<5;this.seed=x>>>0;return this.seed/4294967296;}
@@ -23,12 +28,34 @@ class TapeProcessor extends AudioWorkletProcessor {
     const tau=Math.PI*2,deck={reference:.3,mid:.7,boombox:1.1,portable:1.6}[s.deck];
     const nr=!s.modules.nr.bypass?{off:1,B:.46,C:.22}[s.noiseReduction]:1;
     const error=!s.modules.nr.bypass?s.modules.nr.params.error:0;
+    const motionSlew=1-Math.exp(-1/(sampleRate*.02));
     for(let i=0;i<output[0].length;i++,this.frame++,this.pos=(this.pos+1)&this.mask){
       const t=(this.frame/sampleRate)-this.start+this.offset;
       const l=input[0]?.[i]||0,r=input[1]?.[i]??l;
       const level=Math.max(Math.abs(l),Math.abs(r));this.env+=(level-this.env)*.001;
       if(this.frame%Math.max(1,Math.floor(sampleRate*.3))===0)this.target=(this.random()*2-1);
       this.drift+=(this.target-this.drift)*.00002;
+      if(this.motion){
+        const m=this.motion;
+        // Give ordinary wear settings an audible response without changing
+        // stored preset values. Age zero is still a completely clean path.
+        m.depth+=(p.depth/100*Math.sqrt(a)*deck-m.depth)*motionSlew;
+        m.wow+=(p.wow-m.wow)*motionSlew;
+        m.flutter+=(p.flutter-m.flutter)*motionSlew;
+        m.drift+=(p.drift/100-m.drift)*motionSlew;
+        m.scrape+=(p.scrape/100-m.scrape)*motionSlew;
+        const wow=Math.sin(m.wowPhase),flutter=Math.sin(m.flutterPhase);
+        const variation=.7*wow+.5*flutter+this.drift*m.drift+Math.sin(m.scrapePhase)*m.scrape/5;
+        // Reserve headroom for the slowest wow rate, avoiding a clipped delay
+        // at high depth. Normal settings retain the existing 15 ms baseline.
+        const center=Math.max(.015,m.depth*.7/(tau*.1)+.002);
+        m.delay=center+m.depth*(.7*wow/(tau*m.wow)+.5*flutter/(tau*m.flutter)+this.drift*m.drift*.035+variation*m.scrape*.0003);
+        // Integrate phase rather than multiplying the entire elapsed time by
+        // a new rate, so dragging a rate cannot jump/reset the oscillator.
+        m.wowPhase=(m.wowPhase+tau*m.wow/sampleRate)%tau;
+        m.flutterPhase=(m.flutterPhase+tau*m.flutter/sampleRate)%tau;
+        m.scrapePhase=(m.scrapePhase+tau*83/sampleRate)%tau;
+      }
       if(this.id==='damage'){
         const rate=p.dropouts/60*(1+p.worn/100*2);
         if(this.random()<rate/sampleRate){this.dip=sampleRate*(.025+this.random()*.16);this.cluster=p.worn>0?sampleRate*.5:0;}
@@ -54,11 +81,7 @@ class TapeProcessor extends AudioWorkletProcessor {
             y+=(y-this.low[ch])*(10**(p.bias*a/40)-1);break;
           }
           case 'motion':{
-            const depth=p.depth/100*a*deck;
-            const variation=Math.sin(tau*p.wow*t)*.7+Math.sin(tau*p.flutter*t)*.2+this.drift*p.drift/100+Math.sin(tau*83*t)*p.scrape/500;
-            // Delay derivative produces slow wow, fast flutter and random drift.
-            const delay=.015+depth*(.7*Math.sin(tau*p.wow*t)/(tau*p.wow)+.2*Math.sin(tau*p.flutter*t)/(tau*p.flutter)+this.drift*p.drift/100*.035+variation*p.scrape/100*.0003);
-            y=this.delay(ch,Math.max(.001,delay));break;
+            y=this.delay(ch,this.motion.delay);break;
           }
           case 'response':{
             const top={I:12500,II:16500,IV:20000}[s.tape];
