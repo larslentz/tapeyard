@@ -56,7 +56,7 @@ const USES = [
 export function SuggestedUses() {
   return (
     <div className="space-y-4 text-[13px] leading-relaxed text-muted-foreground">
-      <p>Tapeyard turns your own audio into material that sounds like it came off a cassette found in a box at a yard sale. Here are some ways to use it.</p>
+      <p className="font-bold text-[hsl(var(--l-primary))]">Tapeyard turns your own audio into material that sounds like it came off a cassette found in a box at a yard sale. Here are some ways to use it.</p>
       {USES.map(({ title, description }) => (
         <div key={title}>
           <h3 className="font-semibold text-foreground">{title}</h3>
