@@ -50,7 +50,7 @@ export function Landing({
                 <AudioLines className="h-4 w-4" aria-hidden="true" /> Try a sample session.
               </button>
             </div>
-            <p className="mt-4 text-[11px] leading-relaxed text-[hsl(var(--l-muted))]" data-testid="text-sample-credit">
+            <p className="mt-4 max-w-[400px] text-[11px] leading-relaxed text-[hsl(var(--l-muted))]" data-testid="text-sample-credit">
               Sample: “Pastoral Breakbeat.mp3,” created with Suno. Copyright owned by Lars Lentz and made available here free of charge for demonstration purposes.
             </p>
             <div aria-live="polite" role="status" className={cn('font-mono text-[11px] text-[hsl(var(--l-muted))]', busy && 'mt-3')} data-testid="status-busy">

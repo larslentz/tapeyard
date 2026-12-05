@@ -42,6 +42,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 - Update Tapeyard by editing in Replit and pushing to its connected GitHub repository. GitHub Actions should automatically publish Pages on pushes to `main`; no manual publish action is required for normal updates.
 - The opening page loads audio via file selection/drop or the supplied Pastoral Breakbeat sample session, with Suggested uses, Private by design, and Keys and tips below. Studio controls appear only after audio successfully loads.
 - The supplied Pastoral Breakbeat MP3 is the explicitly public sample for “Try a sample session.” Bundle only this sample; users' own audio must remain local.
+- Keep the opening-page sample credit small and muted, wrapping near the combined width of the two buttons rather than spanning the full hero column.
 - Keep Tapeyard's cassette illustration and its own cassette-focused wording. Backbin is a layout reference only: do not copy its record imagery, crate/price labels or dollar-bin headline.
 - Both pages use the cream cassette-label header with handwritten Tapeyard and orange/teal stripes, without side A or C-60 text. Below it, “Make new sound old.” is 12px, one size larger than the 11px byline. Keep the Local only indicator; no separate orange outline icon.
 - The studio's cassette modules use the headings “Signal Chain” and “The back room,” with compact two-column cards and independently expandable controls. Backbin is only a layout guide; retain Tapeyard's cassette effects.
