@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, Pencil, Plus, Save, Trash2, Upload } from 'lucide-react';
+import { Download, Plus, Save, Upload } from 'lucide-react';
 import { sanitizeSettings, type Settings } from '@/audio/settings';
 import { usePresets, type Preset } from '@/hooks/use-presets';
 import { useToast } from '@/hooks/use-toast';
@@ -16,7 +16,7 @@ import {
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { PanelTitle } from './controls';
-import { cn } from '@/lib/utils';
+import { PresetRow } from './preset-row';
 
 export function PresetsPanel({
   settings,
@@ -58,47 +58,7 @@ export function PresetsPanel({
     setEditing(null);
   };
 
-  const Row = ({ p }: { p: Preset }) => {
-    const on = p.id === activeId;
-    return (
-      <li className="group relative">
-        <button
-          type="button"
-          onClick={() => apply(p)}
-          data-testid={`button-preset-${p.id}`}
-          className={cn(
-            'flex w-full items-baseline gap-3 rounded-sm border-l-2 py-2 pl-3 pr-16 text-left transition-all',
-            on ? 'border-primary bg-primary/10' : 'border-transparent hover:border-foreground/30 hover:bg-secondary/50',
-          )}
-        >
-          <span className={cn('truncate text-sm', on ? 'font-semibold text-foreground' : 'text-foreground/85')}>{p.name}</span>
-          <span className="ml-auto shrink-0 font-hand text-lg leading-none text-[hsl(var(--mustard))]">{p.era}</span>
-        </button>
-        {p.user && (
-          <div className="absolute right-1 top-1/2 flex -translate-y-1/2 gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-            <button
-              type="button"
-              aria-label={`Rename ${p.name}`}
-              onClick={() => setEditing({ mode: 'rename', id: p.id, name: p.name, era: p.era })}
-              className="rounded-sm p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-              data-testid={`button-rename-${p.id}`}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              aria-label={`Delete ${p.name}`}
-              onClick={() => setDeleting(p)}
-              className="rounded-sm p-1.5 text-muted-foreground hover:bg-destructive/20 hover:text-destructive"
-              data-testid={`button-delete-${p.id}`}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
-      </li>
-    );
-  };
+  const rename = (p: Preset) => setEditing({ mode: 'rename', id: p.id, name: p.name, era: p.era });
 
   const activeUser = presets.userPresets.find((p) => p.id === activeId);
 
@@ -108,7 +68,7 @@ export function PresetsPanel({
       <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Factory shelf</p>
       <ul className="space-y-0.5">
         {presets.factory.map((p) => (
-          <Row key={p.id} p={p} />
+          <PresetRow key={p.id} preset={p} active={p.id === activeId} onApply={apply} onRename={rename} onDelete={setDeleting} />
         ))}
       </ul>
 
@@ -124,7 +84,7 @@ export function PresetsPanel({
       ) : (
         <ul className="space-y-0.5">
           {presets.userPresets.map((p) => (
-            <Row key={p.id} p={p} />
+            <PresetRow key={p.id} preset={p} active={p.id === activeId} onApply={apply} onRename={rename} onDelete={setDeleting} />
           ))}
         </ul>
       )}
