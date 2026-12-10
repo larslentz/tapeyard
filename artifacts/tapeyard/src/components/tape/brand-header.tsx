@@ -14,7 +14,7 @@ const updatedDate = new Intl.DateTimeFormat('en-US', {
 export function BrandHeader() {
   return (
     <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2">
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-4">
         <a
           href={import.meta.env.BASE_URL}
           aria-label="Reload Tapeyard"
@@ -24,7 +24,7 @@ export function BrandHeader() {
         >
           <svg
             viewBox="0 0 64 42"
-            className="h-[40px] w-[60px] drop-shadow-[0_3px_6px_hsl(24_40%_2%/.7)]"
+            className="h-[46px] w-[69px] drop-shadow-[0_3px_6px_hsl(24_40%_2%/.7)]"
             aria-hidden="true"
           >
             <defs>
@@ -85,32 +85,33 @@ export function BrandHeader() {
               aria-label="Reload Tapeyard"
               title="Reload Tapeyard"
               data-testid="link-reload-app"
-              className="ty-brand-sticker inline-flex -rotate-[1.2deg] items-center rounded-[4px] px-3 py-1 shadow-[0_3px_0_hsl(24_40%_3%)] transition-transform hover:-rotate-[0.4deg] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="ty-brand-sticker inline-flex -rotate-[1.2deg] items-center rounded-[4px] px-3.5 py-1.5 shadow-[0_3px_0_hsl(24_40%_3%)] transition-transform hover:-rotate-[0.4deg] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <h1 className="font-sans text-[23px] font-black uppercase leading-none tracking-[0.02em]" data-testid="text-brand">Tapeyard</h1>
+              <h1 className="font-sans text-[27px] font-black uppercase leading-none tracking-[0.02em]" data-testid="text-brand">Tapeyard</h1>
             </a>
             <a
               href="https://sleekbio.com/larslentz"
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 text-[11px] text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+              className="shrink-0 text-[13px] text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
               data-testid="link-author"
             >
               by Lars Lentz
             </a>
           </div>
-          <p className="mt-1.5 font-mono text-[12px] text-muted-foreground">Make new sound old.</p>
+          <p className="mt-1.5 font-mono text-[13px] text-muted-foreground">Make new sound old.</p>
         </div>
       </div>
-      <div className="ml-auto mt-2 flex shrink-0 flex-col items-end gap-1 self-start font-mono uppercase text-muted-foreground">
-        <div className="flex items-center gap-2 text-[10px] tracking-widest">
-          <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_6px_hsl(var(--accent)/0.5)]" />
+      <div className="ml-auto flex shrink-0 flex-col items-end gap-1.5 self-center font-mono text-muted-foreground">
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em]">
+          <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_6px_hsl(var(--accent)/0.5)]" />
           <Tip tip="Decoding, processing and export all happen in this browser tab. Nothing is uploaded anywhere.">
             <span data-testid="status-local">Local only</span>
           </Tip>
         </div>
-        <p className="text-[9px] tracking-wide" data-testid="text-last-updated">
-          Last updated: <time dateTime={updatedAt} title="Date this version was built (UTC)">{updatedDate}</time>
+        <p className="text-[11px] tracking-[0.04em]" data-testid="text-last-updated">
+          <span className="uppercase">Last updated:</span>{' '}
+          <time dateTime={updatedAt} title="Date this version was built (UTC)">{updatedDate}</time>
         </p>
       </div>
     </div>

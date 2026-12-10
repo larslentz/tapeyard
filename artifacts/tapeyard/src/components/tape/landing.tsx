@@ -29,7 +29,7 @@ export function Landing({
   return (
     <div className="ty-landing min-h-[100dvh]">
       <div className="mx-auto max-w-[1088px] px-[14px] pb-12 lg:px-6">
-        <header className="pt-3">
+        <header className="pt-5">
           <BrandHeader />
         </header>
 
