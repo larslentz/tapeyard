@@ -25,7 +25,7 @@ export function BrandHeader() {
         >
           <span className="absolute inset-x-0 bottom-[7px] h-[5px] bg-primary" />
           <span className="absolute inset-x-0 bottom-[3px] h-[2px] bg-accent" />
-          <h1 className="relative z-10 font-hand text-[28px] font-bold leading-none" data-testid="text-brand">Tapeyard</h1>
+          <h1 className="relative z-10 font-sans text-[22px] font-black uppercase leading-none tracking-tight" data-testid="text-brand">Tapeyard</h1>
         </a>
         <p className="mt-1 text-[12px] text-muted-foreground">Make new sound old.</p>
       </div>
