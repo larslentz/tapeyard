@@ -420,9 +420,9 @@ importers:
       '@fontsource-variable/figtree':
         specifier: ^5.3.0
         version: 5.3.0
-      '@fontsource/caveat':
-        specifier: ^5.3.0
-        version: 5.3.0
+      '@fontsource/nothing-you-could-do':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/space-mono':
         specifier: ^5.3.0
         version: 5.3.0
@@ -1261,8 +1261,8 @@ packages:
   '@fontsource-variable/figtree@5.3.0':
     resolution: {integrity: sha512-VRVodD7OiG7apQwE8/2fMjaqpY/a0qRJqL5HtYj8CKIVps+9amaFcdfKmDIf7iqYQx6iPLlArVXAfKeIZmVcNQ==}
 
-  '@fontsource/caveat@5.3.0':
-    resolution: {integrity: sha512-eHTfzQxFSW9ABERRLNruHoNJmKed2J7pqTUc5lp4a4POMgXGKpxmWj3d9Hz10kmAg6iuTTLe6UagbA4bnsmfQw==}
+  '@fontsource/nothing-you-could-do@5.3.1':
+    resolution: {integrity: sha512-jaN/vy/F15SgAJoCnq0R+cnNu2zKIAm8NHUrLx2SMtoQA1By5w+Iq9CuumUhgaw92Nkr9rE1kcwgl6zeStWuaA==}
 
   '@fontsource/space-mono@5.3.0':
     resolution: {integrity: sha512-FrpBMOVWn3PRdRHlrZWC55X3kZG/2BTH7SM5ZyS/bky3iKya2BturI5lk+t0RoDQL2JyHzURsVq/EisCsxpI5A==}
@@ -5104,7 +5104,7 @@ snapshots:
 
   '@fontsource-variable/figtree@5.3.0': {}
 
-  '@fontsource/caveat@5.3.0': {}
+  '@fontsource/nothing-you-could-do@5.3.1': {}
 
   '@fontsource/space-mono@5.3.0': {}
 

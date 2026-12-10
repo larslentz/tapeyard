@@ -11,7 +11,7 @@ The opening page is for choosing or dropping a file, with suggested uses, privac
 - **UI state** (`src/hooks/use-tape.ts`): owns the engine, transport, A/B, render/export. Long operations run through one `exclusive()` gate so loading, rendering and exporting can never overlap.
 - **Presets** (`src/hooks/use-presets.ts`): factory presets are read-only; user presets live in `localStorage` (`tapeyard.presets.v1`) and can be saved, updated, renamed, deleted, imported and exported as JSON. Imports are always passed through `sanitizeSettings`.
 - **J-card** (`src/lib/jcard.ts`): canvas renderer used for both preview and PNG download.
-- **PWA**: `vite-plugin-pwa` precaches the app shell, bundled fonts (Figtree, Space Mono, Caveat via Fontsource), the worklet and the MP3 encoder chunk, so it works offline after first load in a production build.
+- **PWA**: `vite-plugin-pwa` precaches the app shell, bundled fonts (Figtree, Space Mono, Nothing You Could Do via Fontsource), the worklet and the MP3 encoder chunk, so it works offline after first load in a production build.
 
 Signal order: input, stereo/crosstalk, saturation/compression, wow/flutter, response/azimuth, noise reduction, print-through, dub generations, hiss/mechanism/dropouts, side flip/start-stop, room and limiter.
 

@@ -63,7 +63,7 @@ export function Cassette({
       <rect x="28" y="22" width="344" height="40" rx="8" fill="#e9dcc2" />
       <rect x="28" y="62" width="344" height="8" fill="#d9542a" />
       <rect x="28" y="72" width="344" height="3" fill="#3f8f86" />
-      <text x="44" y="50" fontFamily="Caveat, cursive" fontWeight="700" fontSize="28" fill="#26335a">
+      <text x="44" y="50" fontFamily="'Nothing You Could Do', cursive" fontWeight="400" fontSize="24" fill="#26335a">
         {title.length > 28 ? title.slice(0, 27) + '...' : title}
       </text>
       <text x="356" y="48" textAnchor="end" fontFamily="'Space Mono', monospace" fontSize="11" fontWeight="700" fill="#2a1d15">A</text>

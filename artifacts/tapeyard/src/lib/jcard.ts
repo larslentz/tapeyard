@@ -25,7 +25,7 @@ function hashColor(s: string): string {
 
 export async function drawJCard(canvas: HTMLCanvasElement, d: JCardData) {
   try {
-    await Promise.all([document.fonts.load('700 64px Caveat'), document.fonts.load('400 20px "Space Mono"')]);
+    await Promise.all([document.fonts.load('400 64px "Nothing You Could Do"'), document.fonts.load('400 20px "Space Mono"')]);
   } catch {
     /* fall back silently */
   }
@@ -78,19 +78,19 @@ export async function drawJCard(canvas: HTMLCanvasElement, d: JCardData) {
   ctx.save();
   ctx.translate(70, 240);
   ctx.rotate(-0.025);
-  ctx.font = '700 92px Caveat, cursive';
+  ctx.font = '400 76px "Nothing You Could Do", cursive';
   let title = d.title || 'untitled';
   while (ctx.measureText(title).width > JCARD_W - 160 && title.length > 4) title = title.slice(0, -2);
   ctx.fillText(title, 0, 0);
   ctx.restore();
 
-  ctx.font = '500 52px Caveat, cursive';
+  ctx.font = '400 44px "Nothing You Could Do", cursive';
   ctx.fillText(d.presetName, 80, 352);
   ctx.fillStyle = accent;
   ctx.fillText(d.era, 80, 404);
 
   ctx.fillStyle = ink;
-  ctx.font = '500 40px Caveat, cursive';
+  ctx.font = '400 34px "Nothing You Could Do", cursive';
   const lines = (d.notes || '').split('\n').slice(0, 4);
   lines.forEach((ln, i) => ctx.fillText(ln.slice(0, 48), 80, 456 + i * 52));
 
@@ -105,7 +105,7 @@ export async function drawJCard(canvas: HTMLCanvasElement, d: JCardData) {
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = ink;
-  ctx.font = '700 64px Caveat, cursive';
+  ctx.font = '400 54px "Nothing You Could Do", cursive';
   ctx.fillText(title.slice(0, 26), 60, frontH + 88);
   ctx.textAlign = 'right';
   ctx.fillStyle = accent;
@@ -123,7 +123,7 @@ export async function drawJCard(canvas: HTMLCanvasElement, d: JCardData) {
   ctx.fillText('TAPEYARD / MAKE NEW SOUND FOUND', JCARD_W - 60, fy + 210);
   ctx.textAlign = 'left';
   ctx.fillStyle = ink;
-  ctx.font = '500 40px Caveat, cursive';
+  ctx.font = '400 34px "Nothing You Could Do", cursive';
   ctx.fillText(title.slice(0, 34), 200, fy + 76);
   ctx.fillText('(blank, mostly hiss)', 200, fy + 146);
 
