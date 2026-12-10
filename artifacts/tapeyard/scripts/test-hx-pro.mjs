@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
-import { defaults } from '../src/audio/settings.ts';
+import { defaults, sanitizeSettings } from '../src/audio/settings.ts';
 
 const source = readFileSync(new URL('../src/audio/tape-worklet.js', import.meta.url), 'utf8');
 
@@ -38,58 +38,71 @@ function rms(samples, from = Math.floor(samples.length * 0.25)) {
   return Math.sqrt(sum / (samples.length - from));
 }
 
-test('HX Pro does not cut tape hiss or apply playback companding (unlike B-type)', () => {
-  const make = (nr) => {
-    const s = defaults();
-    s.age = 80;
-    s.noiseReduction = nr;
-    return s;
-  };
-  const hissOff = runModule('noise', make('off'), () => 0);
-  const hissHx = runModule('noise', make('HX Pro'), () => 0);
-  const hissB = runModule('noise', make('B'), () => 0);
-  assert.deepEqual(hissHx, hissOff, 'HX Pro must leave tape hiss identical to Off');
-  assert.ok(rms(hissB) < rms(hissOff) * 0.6, 'B-type should still reduce tape hiss');
+function make(noiseReduction, hxPro) {
+  const s = defaults();
+  s.age = 85;
+  s.tape = 'I';
+  s.noiseReduction = noiseReduction;
+  s.hxPro = hxPro;
+  s.modules.saturation.params.record = 15;
+  s.modules.saturation.params.compression = 60;
+  return sanitizeSettings(s);
+}
+
+test('HX Pro alone does not cut tape hiss or apply playback companding (unlike B-type)', () => {
+  const hissOff = runModule('noise', make('off', false), () => 0);
+  const hissHx = runModule('noise', make('off', true), () => 0);
+  const hissB = runModule('noise', make('B', false), () => 0);
+  assert.deepEqual(hissHx, hissOff, 'HX Pro alone must leave tape hiss identical to Off');
+  assert.ok(rms(hissB) < rms(hissOff) * 0.6, 'B-type should reduce tape hiss');
 
   const quietTreble = (t) => 0.01 * Math.sin(2 * Math.PI * 8000 * t);
-  const nrOff = runModule('nr', make('off'), quietTreble);
-  const nrHx = runModule('nr', make('HX Pro'), quietTreble);
-  const nrB = runModule('nr', make('B'), quietTreble);
+  const nrOff = runModule('nr', make('off', false), quietTreble);
+  const nrHx = runModule('nr', make('off', true), quietTreble);
+  const nrB = runModule('nr', make('B', false), quietTreble);
   assert.deepEqual(nrHx, nrOff, 'HX Pro requires no playback decoding/companding');
   assert.ok(rms(nrB) < rms(nrOff) * 0.9, 'B-type should attenuate quiet treble');
 });
 
 test('HX Pro dynamically preserves treble headroom on loud highs while staying transparent on bass-only input', () => {
-  const make = (nr) => {
-    const s = defaults();
-    s.age = 85;
-    s.tape = 'I';
-    s.noiseReduction = nr;
-    s.modules.saturation.params.record = 15;
-    s.modules.saturation.params.compression = 60;
-    return s;
-  };
-
   const loudTreble = (t) => 0.45 * Math.sin(2 * Math.PI * 8000 * t);
-  const satOff = runModule('saturation', make('off'), loudTreble);
-  const satHx = runModule('saturation', make('HX Pro'), loudTreble);
+  const satOff = runModule('saturation', make('off', false), loudTreble);
+  const satHx = runModule('saturation', make('off', true), loudTreble);
   assert.ok(rms(satHx) > rms(satOff) * 1.15, `HX Pro should preserve more loud treble headroom: off=${rms(satOff).toFixed(4)} hx=${rms(satHx).toFixed(4)}`);
 
   const lowOnly = (t) => 0.45 * Math.sin(2 * Math.PI * 180 * t);
-  const lowOff = runModule('saturation', make('off'), lowOnly);
-  const lowHx = runModule('saturation', make('HX Pro'), lowOnly);
+  const lowOff = runModule('saturation', make('off', false), lowOnly);
+  const lowHx = runModule('saturation', make('off', true), lowOnly);
   const lowDiffRatio = Math.abs(rms(lowHx) - rms(lowOff)) / rms(lowOff);
   assert.ok(lowDiffRatio < 0.03, `HX Pro should stay nearly transparent on low-only signals: diff=${lowDiffRatio.toFixed(4)}`);
 
-  const respOff = runModule('response', make('off'), loudTreble);
-  const respHx = runModule('response', make('HX Pro'), loudTreble);
+  const respOff = runModule('response', make('off', false), loudTreble);
+  const respHx = runModule('response', make('off', true), loudTreble);
   assert.ok(rms(respHx) > rms(respOff) * 1.05, 'HX Pro should extend tape high-frequency response on Type I');
 });
 
-test('HX Pro stays completely clean at Age zero', () => {
-  const s = defaults();
+test('B-type and HX Pro can be enabled simultaneously, applying both hiss reduction and treble headroom', () => {
+  const both = make('B', true);
+  assert.equal(both.noiseReduction, 'B');
+  assert.equal(both.hxPro, true);
+
+  const hissOff = runModule('noise', make('off', false), () => 0);
+  const hissBoth = runModule('noise', both, () => 0);
+  const hissB = runModule('noise', make('B', false), () => 0);
+  assert.deepEqual(hissBoth, hissB, 'B-type + HX Pro applies B-type hiss reduction');
+  assert.ok(rms(hissBoth) < rms(hissOff) * 0.6);
+
+  const loudTreble = (t) => 0.45 * Math.sin(2 * Math.PI * 8000 * t);
+  const satBoth = runModule('saturation', both, loudTreble);
+  const satHx = runModule('saturation', make('off', true), loudTreble);
+  const satB = runModule('saturation', make('B', false), loudTreble);
+  assert.deepEqual(satBoth, satHx, 'B-type + HX Pro applies HX Pro dynamic-bias headroom');
+  assert.ok(rms(satBoth) > rms(satB) * 1.15);
+});
+
+test('B-type + HX Pro stays completely clean at Age zero', () => {
+  const s = make('B', true);
   s.age = 0;
-  s.noiseReduction = 'HX Pro';
   const sig = (t) => 0.3 * Math.sin(2 * Math.PI * 8000 * t);
   const out = runModule('saturation', s, sig, { seconds: 0.1 });
   for (let i = 0; i < out.length; i++) {

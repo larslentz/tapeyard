@@ -8,7 +8,7 @@ import { BrandHeader } from '@/components/tape/brand-header';
 import { Cassette } from '@/components/tape/cassette';
 import { Waveform } from '@/components/tape/waveform';
 import { LevelMeter } from '@/components/tape/meter';
-import { Fader, PanelTitle, Segmented, Tip } from '@/components/tape/controls';
+import { Fader, PanelTitle, Segmented, Tip, ToggleButtons } from '@/components/tape/controls';
 import { ModulesPanel } from '@/components/tape/modules-panel';
 import { PresetsPanel } from '@/components/tape/presets-panel';
 import { JCardPanel } from '@/components/tape/jcard-panel';
@@ -17,7 +17,12 @@ import { cn } from '@/lib/utils';
 
 const ACCEPT = '.wav,.mp3,.flac,.aif,.aiff,.m4a,.ogg,.oga,audio/*';
 const TAPE_LABEL: Record<Settings['tape'], string> = { I: 'Type I normal', II: 'Type II chrome', IV: 'Type IV metal' };
-const NR_LABEL: Record<Settings['noiseReduction'], string> = { off: 'NR off', B: 'NR B-type', 'HX Pro': 'HX Pro' };
+function nrLabel(s: Pick<Settings, 'noiseReduction' | 'hxPro'>) {
+  if (s.noiseReduction === 'B' && s.hxPro) return 'NR B + HX Pro';
+  if (s.noiseReduction === 'B') return 'NR B-type';
+  if (s.hxPro) return 'HX Pro';
+  return 'NR off';
+}
 
 function isTypingTarget(t: EventTarget | null) {
   const el = t as HTMLElement | null;
@@ -166,7 +171,7 @@ export default function Studio() {
               busy={!!busy || threading}
               progress={progress}
               title={title || source?.name.replace(/\.[^.]+$/, '') || 'blank C-60'}
-              sub={`${TAPE_LABEL[settings.tape]} / ${NR_LABEL[settings.noiseReduction]}`}
+              sub={`${TAPE_LABEL[settings.tape]} / ${nrLabel(settings)}`}
             />
             {!has ? (
               <div className="mt-5 text-center">
@@ -360,16 +365,34 @@ export default function Studio() {
                   { value: 'IV', label: 'Type IV', sub: 'metal', tip: 'Brightest; keeps peaks cleaner.' },
                 ]}
               />
-              <Segmented
+              <ToggleButtons
                 label="Noise reduction"
-                tip="B-type approximates playback companding; HX Pro dynamically eases bias on strong treble to extend high-frequency headroom without cutting hiss. Not licensed emulations."
-                value={settings.noiseReduction}
-                onChange={(v) => set({ noiseReduction: v })}
+                tip="Use B-type, HX Pro, or both together. B-type approximates playback companding; HX Pro dynamically eases bias on strong treble to extend headroom without cutting hiss."
                 testId="nr"
                 options={[
-                  { value: 'off', label: 'Off', sub: 'raw hiss' },
-                  { value: 'B', label: 'B-type', sub: 'consumer' },
-                  { value: 'HX Pro', label: 'HX Pro', sub: 'headroom', tip: 'Record-only dynamic bias: preserves treble headroom on loud highs without reducing tape hiss.' },
+                  {
+                    id: 'off',
+                    label: 'Off',
+                    sub: 'raw hiss',
+                    active: settings.noiseReduction === 'off' && !settings.hxPro,
+                    onClick: () => set({ noiseReduction: 'off', hxPro: false }),
+                  },
+                  {
+                    id: 'B',
+                    label: 'B-type',
+                    sub: 'consumer',
+                    tip: 'Toggle B-type noise reduction. Can be combined with HX Pro.',
+                    active: settings.noiseReduction === 'B',
+                    onClick: () => set({ noiseReduction: settings.noiseReduction === 'B' ? 'off' : 'B' }),
+                  },
+                  {
+                    id: 'hx-pro',
+                    label: 'HX Pro',
+                    sub: 'headroom',
+                    tip: 'Toggle record-only dynamic bias for treble headroom without cutting hiss. Can be combined with B-type.',
+                    active: settings.hxPro,
+                    onClick: () => set({ hxPro: !settings.hxPro }),
+                  },
                 ]}
               />
               <div className="md:col-span-2">
@@ -470,7 +493,7 @@ export default function Studio() {
         </section>
 
         <JCardPanel
-          data={{ title: title || source?.name.replace(/\.[^.]+$/, '') || 'untitled', presetName: preset?.name ?? 'Custom tape', era, tape: TAPE_LABEL[settings.tape], nr: NR_LABEL[settings.noiseReduction], seed: settings.seed }}
+          data={{ title: title || source?.name.replace(/\.[^.]+$/, '') || 'untitled', presetName: preset?.name ?? 'Custom tape', era, tape: TAPE_LABEL[settings.tape], nr: nrLabel(settings), seed: settings.seed }}
           onTitle={setTitle}
         />
       </main>

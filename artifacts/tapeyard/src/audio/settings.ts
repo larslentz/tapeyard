@@ -1,7 +1,7 @@
 export interface Settings {
   motionVersion: 2;
   age: number; tape: 'I' | 'II' | 'IV'; deck: 'boombox' | 'mid' | 'reference' | 'portable';
-  noiseReduction: 'off' | 'B' | 'HX Pro'; seed: number; lockSeed: boolean; mix: number; output: number;
+  noiseReduction: 'off' | 'B'; hxPro: boolean; seed: number; lockSeed: boolean; mix: number; output: number;
   modules: Record<string, { bypass: boolean; params: Record<string, number> }>;
 }
 const control = (key: string, label: string, min: number, max: number, value: number, unit: string, tip: string, step = 1) => ({ key, label, min, max, value, unit, tip, step });
@@ -52,7 +52,7 @@ export const moduleDefinitions = [
     control('limiter','Output limiter',0,1,1,'','Limits peaks before a final digital safety ceiling.')] },
 ];
 export function defaults(): Settings {
-  return { motionVersion: 2, age: 50, tape: 'I', deck: 'boombox', noiseReduction: 'off', seed: 1985, lockSeed: true, mix: 100, output: 0,
+  return { motionVersion: 2, age: 50, tape: 'I', deck: 'boombox', noiseReduction: 'off', hxPro: false, seed: 1985, lockSeed: true, mix: 100, output: 0,
     modules: Object.fromEntries(moduleDefinitions.map(m => [m.id, { bypass: false, params: Object.fromEntries(m.controls.map(c => [c.key,c.value])) }])) };
 }
 export function sanitizeSettings(input: unknown): Settings {
@@ -66,7 +66,8 @@ export function sanitizeSettings(input: unknown): Settings {
   d.seed = Math.floor(bounded(s.seed,1,4294967295,1985)); d.lockSeed = typeof s.lockSeed === 'boolean' ? s.lockSeed : true;
   if (['I','II','IV'].includes(String(s.tape))) d.tape = s.tape as Settings['tape'];
   if (['boombox','mid','reference','portable'].includes(String(s.deck))) d.deck = s.deck as Settings['deck'];
-  if (['off','B','HX Pro'].includes(String(s.noiseReduction))) d.noiseReduction = s.noiseReduction as Settings['noiseReduction'];
+  if (['off','B'].includes(String(s.noiseReduction))) d.noiseReduction = s.noiseReduction as Settings['noiseReduction'];
+  d.hxPro = typeof s.hxPro === 'boolean' ? s.hxPro : false;
   if (s.modules && typeof s.modules === 'object') for (const m of moduleDefinitions) {
     const state = (s.modules as Record<string, Settings['modules'][string]>)[m.id];
     if (!state || typeof state !== 'object') continue;
@@ -94,5 +95,5 @@ export const factoryPresets = [
   preset('basement','Basement 4-Track','1989',{age:62,tape:'II'},{motion:{amount:70},dub:{passes:3},saturation:{record:13}}),
   preset('thrift','Thrift-Store Find, Sticky and Worn','1981',{age:88},{motion:{amount:90},damage:{worn:68,chewed:30,dropouts:13},noise:{hiss:-36}}),
   preset('radio','Radio-Recorded Mixtape','1991',{age:59,deck:'mid'},{motion:{amount:60},print:{level:30,delay:.28},stereo:{width:65},response:{loss:52}}),
-  preset('clean','Barely Played Clean Tape','1998',{age:14,tape:'IV',deck:'reference',noiseReduction:'HX Pro'},{noise:{hiss:-67},motion:{amount:20},damage:{dropouts:0}}),
+  preset('clean','Barely Played Clean Tape','1998',{age:14,tape:'IV',deck:'reference',noiseReduction:'B',hxPro:true},{noise:{hiss:-67},motion:{amount:20},damage:{dropouts:0}}),
 ];
