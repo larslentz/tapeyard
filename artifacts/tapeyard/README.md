@@ -17,7 +17,7 @@ Signal order: input, stereo/crosstalk, saturation/compression, wow/flutter, resp
 
 ## Controls
 
-Top level: Age macro (0-100), tape type (I/II/IV), deck grade (boombox, mid-range, reference, portable), noise reduction (off/B/C), mix, output, seed with re-roll and lock. The Advanced panel is generated from `moduleDefinitions` in `src/audio/settings.ts`; every module has a bypass switch and every control has a tooltip. See that file for the exact parameter list, ranges and units.
+Top level: Age macro (0-100), tape type (I/II/IV), deck grade (boombox, mid-range, reference, portable), noise reduction (off/B/HX Pro), mix, output, seed with re-roll and lock. The Advanced panel is generated from `moduleDefinitions` in `src/audio/settings.ts`; every module has a bypass switch and every control has a tooltip. See that file for the exact parameter list, ranges and units.
 
 | Module | Parameters |
 | --- | --- |
@@ -43,7 +43,7 @@ All factory presets use the calibrated Wow / Flutter Amount macro and show the e
 
 ## Approximations and honest notes
 
-- **Noise reduction** is a non-licensed playback-filter approximation of B/C-type behaviour, not an emulation of any trademarked system.
+- **Noise reduction** is a non-licensed playback-filter approximation of B-type / HX Pro behaviour, not an emulation of any trademarked system.
 - **Radio-Recorded Mixtape** builds its bleed and print-through only from the uploaded track itself. No broadcast audio is bundled.
 - **Sample rate**: files are decoded into a 44.1 kHz context, so the sample rate shown is the decoded rate.
 - **A/B monitoring** is level-matched live by RMS (limited to +/-12 dB). It is not LUFS and does not affect exports.

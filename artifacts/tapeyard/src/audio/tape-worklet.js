@@ -98,7 +98,7 @@ class TapeProcessor extends AudioWorkletProcessor {
     if(this.dead)return false;
     const output=outputs[0],input=inputs[0],s=this.s,p=s.modules[this.id].params,a=s.age/100;
     const tau=Math.PI*2,deck={reference:.3,mid:.7,boombox:1.1,portable:1.6}[s.deck];
-    const nr=!s.modules.nr.bypass?{off:1,B:.46,C:.22}[s.noiseReduction]:1;
+    const nr=!s.modules.nr.bypass?({off:1,B:.46,'HX Pro':.22}[s.noiseReduction]??1):1;
     const error=!s.modules.nr.bypass?s.modules.nr.params.error:0;
     if(this.calibratedMotion){
       this.calibratedMotion.set(motionTargets(p,s.age,s.deck));

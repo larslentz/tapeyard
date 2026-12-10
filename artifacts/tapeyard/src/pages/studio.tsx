@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 
 const ACCEPT = '.wav,.mp3,.flac,.aif,.aiff,.m4a,.ogg,.oga,audio/*';
 const TAPE_LABEL: Record<Settings['tape'], string> = { I: 'Type I normal', II: 'Type II chrome', IV: 'Type IV metal' };
-const NR_LABEL: Record<Settings['noiseReduction'], string> = { off: 'NR off', B: 'NR B-type', C: 'NR C-type' };
+const NR_LABEL: Record<Settings['noiseReduction'], string> = { off: 'NR off', B: 'NR B-type', 'HX Pro': 'HX Pro' };
 
 function isTypingTarget(t: EventTarget | null) {
   const el = t as HTMLElement | null;
@@ -369,7 +369,7 @@ export default function Studio() {
                 options={[
                   { value: 'off', label: 'Off', sub: 'raw hiss' },
                   { value: 'B', label: 'B-type', sub: 'consumer' },
-                  { value: 'C', label: 'C-type', sub: 'stronger' },
+                  { value: 'HX Pro', label: 'HX Pro', sub: 'stronger' },
                 ]}
               />
               <div className="md:col-span-2">
