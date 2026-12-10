@@ -272,6 +272,9 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 .font-hand { font-family: 'Caveat', cursive; }
 .label-paper { background-color: hsl(var(--label)); color: hsl(var(--ink));
   background-image: repeating-linear-gradient(0deg, transparent 0 21px, hsl(205 40% 60% / 0.28) 21px 22px); }
+.ty-brand-sticker { background-color: hsl(38 38% 80%); color: hsl(24 22% 12%);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='48'><g fill='%23291d14' fill-opacity='0.28'><circle cx='8' cy='7' r='0.9'/><circle cx='21' cy='38' r='0.7'/><circle cx='34' cy='11' r='0.8'/><circle cx='49' cy='41' r='1'/><circle cx='63' cy='6' r='0.7'/><circle cx='78' cy='34' r='0.9'/><circle cx='91' cy='12' r='0.8'/><circle cx='106' cy='39' r='0.7'/><circle cx='114' cy='19' r='0.9'/><circle cx='14' cy='26' r='0.6'/><circle cx='57' cy='22' r='0.6'/><circle cx='84' cy='25' r='0.7'/><circle cx='101' cy='7' r='0.8'/><circle cx='42' cy='4' r='0.7'/></g><g fill='%235a3d24' fill-opacity='0.18'><circle cx='17' cy='14' r='1.1'/><circle cx='46' cy='29' r='0.8'/><circle cx='71' cy='16' r='1'/><circle cx='96' cy='31' r='0.9'/><circle cx='28' cy='44' r='0.8'/><circle cx='111' cy='44' r='0.7'/></g></svg>"); }
 :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 
 @keyframes reel-spin { to { transform: rotate(-360deg); } }
