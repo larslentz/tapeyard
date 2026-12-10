@@ -388,7 +388,7 @@ export default function Studio() {
                   {
                     id: 'hx-pro',
                     label: 'HX Pro',
-                    sub: 'headroom',
+                    sub: 'headroom extension',
                     tip: 'Toggle record-only dynamic bias for treble headroom without cutting hiss. Can be combined with B-type.',
                     active: settings.hxPro,
                     onClick: () => set({ hxPro: !settings.hxPro }),
