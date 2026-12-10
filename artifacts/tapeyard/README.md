@@ -43,7 +43,7 @@ All factory presets use the calibrated Wow / Flutter Amount macro and show the e
 
 ## Approximations and honest notes
 
-- **Noise reduction** is a non-licensed playback-filter approximation of B-type / HX Pro behaviour, not an emulation of any trademarked system.
+- **Noise reduction & HX Pro**: B-type is a non-licensed playback-filter approximation of cassette companding, and HX Pro is a non-licensed approximation of record-only dynamic-bias high-frequency headroom extension (no hiss reduction or playback decoding). Neither is an emulation of any trademarked system.
 - **Radio-Recorded Mixtape** builds its bleed and print-through only from the uploaded track itself. No broadcast audio is bundled.
 - **Sample rate**: files are decoded into a 44.1 kHz context, so the sample rate shown is the decoded rate.
 - **A/B monitoring** is level-matched live by RMS (limited to +/-12 dB). It is not LUFS and does not affect exports.

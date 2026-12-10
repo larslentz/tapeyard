@@ -81,7 +81,7 @@ class TapeProcessor extends AudioWorkletProcessor {
     this.dead=false;this.seed=(this.s.seed+Array.from(this.id).reduce((a,c)=>a+c.charCodeAt(0)*997,0))>>>0;
     this.pos=0;this.size=2**18;this.mask=this.size-1;
     this.rings=[new Float32Array(this.size),new Float32Array(this.size)];
-    this.low=[0,0];this.bass=[0,0];this.previous=[0,0];this.env=0;this.drift=0;this.target=0;this.dip=0;this.sag=0;this.cluster=0;
+    this.low=[0,0];this.bass=[0,0];this.previous=[0,0];this.inLow=[0,0];this.hfEnv=[0,0];this.env=0;this.drift=0;this.target=0;this.dip=0;this.sag=0;this.cluster=0;
     this.meterFrames=0;this.drySum=0;this.wetSum=0;this.count=0;
     if(this.id==='motion'){
       this.calibratedMotion=new MotionDSP(sampleRate,this.size,motionTargets(this.s.modules.motion.params,this.s.age,this.s.deck),this.s.seed);
@@ -98,7 +98,9 @@ class TapeProcessor extends AudioWorkletProcessor {
     if(this.dead)return false;
     const output=outputs[0],input=inputs[0],s=this.s,p=s.modules[this.id].params,a=s.age/100;
     const tau=Math.PI*2,deck={reference:.3,mid:.7,boombox:1.1,portable:1.6}[s.deck];
-    const nr=!s.modules.nr.bypass?({off:1,B:.46,'HX Pro':.22}[s.noiseReduction]??1):1;
+    const hxPro=!s.modules.nr.bypass&&s.noiseReduction==='HX Pro';
+    // HX Pro is record-only headroom extension, not playback hiss reduction.
+    const nr=!s.modules.nr.bypass?({off:1,B:.46,'HX Pro':1}[s.noiseReduction]??1):1;
     const error=!s.modules.nr.bypass?s.modules.nr.params.error:0;
     if(this.calibratedMotion){
       this.calibratedMotion.set(motionTargets(p,s.age,s.deck));
@@ -135,8 +137,25 @@ class TapeProcessor extends AudioWorkletProcessor {
           }
           case 'saturation':{
             const drive=10**(p.record/20*a),clean={I:1,II:.8,IV:.55}[s.tape];
-            const amount=a*clean;
-            const shaped=Math.tanh(x*drive*(1+p.compression/150))/Math.max(1,Math.sqrt(drive));
+            const amount=a*clean,comp=1+p.compression/150,norm=Math.max(1,Math.sqrt(drive));
+            const hfAlpha=1-Math.exp(-tau*4500/sampleRate);
+            this.inLow[ch]+=(x-this.inLow[ch])*hfAlpha;
+            const inHigh=x-this.inLow[ch],hfAbs=Math.abs(inHigh);
+            const envRate=hfAbs>this.hfEnv[ch]?1-Math.exp(-1/(sampleRate*.002)):1-Math.exp(-1/(sampleRate*.04));
+            this.hfEnv[ch]+=(hfAbs-this.hfEnv[ch])*envRate;
+            let shaped;
+            if(hxPro){
+              // HX Pro monitors input HF content and reduces effective bias on strong
+              // treble to prevent magnetic self-erasure and extend HF headroom.
+              const hx=Math.min(1,this.hfEnv[ch]*6)*a;
+              const lowShaped=Math.tanh(this.inLow[ch]*drive*comp)/norm;
+              const hfDrive=1+(drive-1)*(1-.65*hx);
+              const hfComp=1+(p.compression/150)*(1-.65*hx);
+              const highShaped=Math.tanh(inHigh*hfDrive*hfComp)/Math.max(1,Math.sqrt(hfDrive));
+              shaped=lowShaped+highShaped*(1+.35*hx*clean);
+            }else{
+              shaped=Math.tanh(x*drive*comp)/norm;
+            }
             y=x*(1-amount)+shaped*amount;
             const alpha=1-Math.exp(-tau*4000/sampleRate);
             this.low[ch]+=(y-this.low[ch])*alpha;
@@ -147,7 +166,8 @@ class TapeProcessor extends AudioWorkletProcessor {
           }
           case 'response':{
             const top={I:12500,II:16500,IV:20000}[s.tape];
-            const cutoff=Math.max(1800,21000-(21000-top+deck*1700+p.loss*95+Math.abs(p.azimuth)*850)*a);
+            const hxHeadroom=hxPro?({I:2600,II:1800,IV:900}[s.tape])*a:0;
+            const cutoff=Math.max(1800,Math.min(21000,21000-(21000-top+deck*1700+p.loss*95+Math.abs(p.azimuth)*850)*a+hxHeadroom));
             let sample=x;
             if(ch===1&&p.azimuth>0||ch===0&&p.azimuth<0)sample=this.delay(ch,Math.abs(p.azimuth)*.000025*a);
             this.low[ch]+=(sample-this.low[ch])*(1-Math.exp(-tau*cutoff/sampleRate));
@@ -156,7 +176,8 @@ class TapeProcessor extends AudioWorkletProcessor {
           }
           case 'nr':{
             this.low[ch]+=(x-this.low[ch])*(1-Math.exp(-tau*2600/sampleRate));
-            const reduction=s.noiseReduction==='off'?0:s.noiseReduction==='B'?.27:.5;
+            // Only B-type applies playback-side companding; HX Pro needs no decoder.
+            const reduction=s.noiseReduction==='B'?.27:0;
             y=this.low[ch]+(x-this.low[ch])*10**(p.error*a/15)*(1-reduction*a*(1-Math.min(1,this.env*6)));break;
           }
           case 'print': y=x+this.delay(ch,p.delay)*p.level/100*.045*a;break;

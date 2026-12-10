@@ -362,14 +362,14 @@ export default function Studio() {
               />
               <Segmented
                 label="Noise reduction"
-                tip="Playback-side approximation of cassette companding. Not a licensed emulation."
+                tip="B-type approximates playback companding; HX Pro dynamically eases bias on strong treble to extend high-frequency headroom without cutting hiss. Not licensed emulations."
                 value={settings.noiseReduction}
                 onChange={(v) => set({ noiseReduction: v })}
                 testId="nr"
                 options={[
                   { value: 'off', label: 'Off', sub: 'raw hiss' },
                   { value: 'B', label: 'B-type', sub: 'consumer' },
-                  { value: 'HX Pro', label: 'HX Pro', sub: 'stronger' },
+                  { value: 'HX Pro', label: 'HX Pro', sub: 'headroom', tip: 'Record-only dynamic bias: preserves treble headroom on loud highs without reducing tape hiss.' },
                 ]}
               />
               <div className="md:col-span-2">
