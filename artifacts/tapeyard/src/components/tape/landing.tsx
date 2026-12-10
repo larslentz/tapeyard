@@ -28,12 +28,12 @@ export function Landing({
 
   return (
     <div className="ty-landing min-h-[100dvh]">
-      <div className="mx-auto max-w-[1088px] px-[14px] pb-12 lg:px-6">
+      <div className="mx-auto max-w-6xl px-4 pb-16 md:px-8">
         <header className="pt-5">
           <BrandHeader />
         </header>
 
-        <section className="mt-14 grid items-center gap-10 md:mt-[60px] md:grid-cols-[minmax(0,1fr)_300px] md:pr-7 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_380px] lg:pr-0">
+        <section className="mt-12 grid items-center gap-10 md:mt-16 md:grid-cols-[1.1fr_1fr]">
           <div className="ty-rise">
             <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--l-muted))]">Your browser. Your tape deck.</p>
             <h2 className="mt-3 text-[40px] font-black leading-[1.02] tracking-tight sm:text-[42px] lg:text-[60px]">
@@ -75,7 +75,7 @@ export function Landing({
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
             onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); if (!busy) onFile(e.dataTransfer.files?.[0]); }}
-            className={cn('flex aspect-square w-full cursor-pointer flex-col items-center justify-center rounded-[8px] border border-dashed p-6 text-center transition-colors',
+            className={cn('mx-auto flex aspect-square w-full max-w-[420px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center transition-colors',
               drag ? 'border-[hsl(var(--l-primary))] bg-[hsl(var(--l-primary)/0.08)]' : 'border-[hsl(var(--l-primary)/0.55)]', busy && 'cursor-wait opacity-70')}
             data-testid="dropzone"
           >
