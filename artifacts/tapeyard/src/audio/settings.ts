@@ -8,7 +8,7 @@ const control = (key: string, label: string, min: number, max: number, value: nu
 export const moduleDefinitions = [
   { id: 'stereo', name: 'Stereo & crosstalk', description: 'The imperfect separation of a cassette recording.', controls: [
     control('width','Width',0,150,90,'%','Changes the stereo spread.'),
-    control('mono','Mono sum',0,1,0,'','Sums both channels to mono.'),
+    control('mono','Mono sum',0,100,0,'%','Blends both channels toward mono; 100% sums the output completely to mono.'),
     control('crosstalk','Crosstalk',0,30,4,'%','Bleeds a little of each channel into the other.')] },
   { id: 'saturation', name: 'Saturation & compression', description: 'Push the tape into warm, rounded peaks.', controls: [
     control('record','Record level',-12,18,9,'dB','How hard the input drives the tape.'),

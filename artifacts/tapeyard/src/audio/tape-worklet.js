@@ -131,7 +131,9 @@ class TapeProcessor extends AudioWorkletProcessor {
         this.rings[ch][this.pos]=x;
         switch(this.id){
           case 'stereo':{
-            const mid=(l+r)/2,side=(l-r)/2*(p.mono?0:1+(p.width/100-1)*a);
+            const mono=Math.max(0,Math.min(1,p.mono/100));
+            const monoScale=s.modules.room?.bypass?1-mono:Math.sqrt(1-mono);
+            const mid=(l+r)/2,side=(l-r)/2*(1+(p.width/100-1)*a)*monoScale;
             const width=1-p.crosstalk/100*a;
             y=mid+(ch===0?side:-side)*width;break;
           }
@@ -236,6 +238,14 @@ class TapeProcessor extends AudioWorkletProcessor {
         // and the final safety/room controls.
         if(a===0&&this.id!=='stereo'&&this.id!=='room')y=x;
         output[ch][i]=Number.isFinite(y)?y:0;
+      }
+      if(this.id==='room'&&!s.modules.stereo?.bypass&&s.modules.stereo?.params?.mono>0&&output.length>=2){
+        const mono=Math.max(0,Math.min(1,s.modules.stereo.params.mono/100));
+        const monoScale=Math.sqrt(1-mono);
+        const outL=output[0][i],outR=output[1][i];
+        const mid=(outL+outR)/2,side=(outL-outR)/2*monoScale;
+        output[0][i]=mid+side;
+        output[1][i]=mid-side;
       }
       if(this.id==='damage'){if(this.dip>0)this.dip--;if(this.sag>0)this.sag--;}
     }
