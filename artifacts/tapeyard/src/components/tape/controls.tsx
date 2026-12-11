@@ -180,3 +180,38 @@ export function PanelTitle({ children, right }: { children: ReactNode; right?: R
     </div>
   );
 }
+
+/** Mechanical On/Off toggle row for binary module controls (0 / 1). */
+export function ToggleRow(props: {
+  label: string;
+  tip: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+  testId: string;
+}) {
+  return (
+    <div className={cn('flex items-center justify-between gap-3 py-0.5', props.disabled && 'opacity-50')}>
+      <span className="text-[13px] text-foreground/85">
+        <Tip tip={props.tip}>{props.label}</Tip>
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={props.checked}
+        disabled={props.disabled}
+        onClick={() => props.onChange(!props.checked)}
+        data-testid={`switch-${props.testId}`}
+        className={cn(
+          'inline-flex items-center gap-2 rounded-sm border px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider transition-all duration-150 active:translate-y-px',
+          props.checked
+            ? 'border-primary/70 bg-primary/15 text-foreground shadow-[inset_0_2px_0_hsl(24_40%_2%/.5)]'
+            : 'border-border bg-secondary/60 text-muted-foreground shadow-[0_2px_0_hsl(24_40%_3%)] hover:border-foreground/25 hover:text-foreground',
+        )}
+      >
+        <span className={cn('h-1.5 w-1.5 rounded-full transition-colors', props.checked ? 'bg-primary' : 'bg-foreground/20')} />
+        {props.checked ? 'On' : 'Off'}
+      </button>
+    </div>
+  );
+}

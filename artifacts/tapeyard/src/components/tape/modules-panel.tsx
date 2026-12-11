@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { ChevronDown, Power } from 'lucide-react';
 import { defaults, moduleDefinitions, type Settings } from '@/audio/settings';
 import { motionDepths } from '@/audio/motion';
-import { Fader } from './controls';
+import { Fader, ToggleRow } from './controls';
 import { cn } from '@/lib/utils';
 
 /** Compact cassette signal chain, with independent bypass and disclosure controls. */
@@ -82,23 +82,39 @@ export function ModulesPanel({ settings, setSettings }: { settings: Settings; se
                   </h3>
                 </div>
                 <div id={panelId} hidden={!open} className={cn('space-y-2.5 border-t p-3.5', bypass && 'opacity-50')}>
-                  {def.controls.map((c) => (
-                    <Fader
-                      key={c.key}
-                      label={c.label}
-                      tip={c.tip}
-                      min={c.min}
-                      max={c.max}
-                      step={c.step}
-                      unit={c.unit}
-                      signed={c.min < 0}
-                      value={m?.params[c.key] ?? base.modules[def.id]?.params[c.key] ?? c.min}
-                      defaultValue={base.modules[def.id]?.params[c.key]}
-                      disabled={bypass}
-                      onChange={(v) => setParam(def.id, c.key, v)}
-                      testId={`${def.id}-${c.key}`}
-                    />
-                  ))}
+                  {def.controls.map((c) => {
+                    const val = m?.params[c.key] ?? base.modules[def.id]?.params[c.key] ?? c.min;
+                    if (c.min === 0 && c.max === 1 && c.step === 1) {
+                      return (
+                        <ToggleRow
+                          key={c.key}
+                          label={c.label}
+                          tip={c.tip}
+                          checked={val >= 0.5}
+                          disabled={bypass}
+                          onChange={(on) => setParam(def.id, c.key, on ? 1 : 0)}
+                          testId={`${def.id}-${c.key}`}
+                        />
+                      );
+                    }
+                    return (
+                      <Fader
+                        key={c.key}
+                        label={c.label}
+                        tip={c.tip}
+                        min={c.min}
+                        max={c.max}
+                        step={c.step}
+                        unit={c.unit}
+                        signed={c.min < 0}
+                        value={val}
+                        defaultValue={base.modules[def.id]?.params[c.key]}
+                        disabled={bypass}
+                        onChange={(v) => setParam(def.id, c.key, v)}
+                        testId={`${def.id}-${c.key}`}
+                      />
+                    );
+                  })}
                   {def.id === 'mechanism' && (
                     <p className="text-[11px] leading-relaxed text-muted-foreground">
                       Transport clicks occur only at the start and end of the track. Restart playback from the beginning to hear the start click.

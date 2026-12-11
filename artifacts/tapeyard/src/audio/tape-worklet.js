@@ -219,8 +219,18 @@ class TapeProcessor extends AudioWorkletProcessor {
             }break;
           }
           case 'transport':{
-            if(p.start&&t<.55)y=this.delay(ch,Math.max(0,.075*(1-t/.55)**2))*Math.min(1,t/.04);
-            if(p.stop&&t>this.duration-.7){const q=(t-(this.duration-.7))/.7;y=this.delay(ch,q*q*.18)*Math.max(0,1-q);}
+            let d=0,gain=1;
+            if(p.start){
+              const u=Math.max(0,Math.min(1,t/.55));
+              d+=.15*(1-(1-u)**2);
+              if(t<.04)gain*=Math.max(0,t/.04);
+            }
+            if(p.stop&&t>this.duration-.7){
+              const q=Math.max(0,Math.min(1,(t-(this.duration-.7))/.7));
+              d+=q*q*.18;
+              gain*=Math.max(0,1-q);
+            }
+            if(d>0||gain<1)y=this.delay(ch,d)*gain;
             if(p.flip){
               const midpoint=(this.duration-p.gap)/2;
               if(t>=midpoint&&t<midpoint+p.gap)y=0;
